@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { ChevronLeft, BookOpen, Cpu, Settings, Keyboard, Accessibility, User, HelpCircle, Terminal } from 'lucide-react';
+import { ChevronLeft, BookOpen, Cpu, Settings, Keyboard, Accessibility, User, Terminal } from 'lucide-react';
 import { ThemeToggle } from '../controls/ThemeToggle';
 import { useAlgorithmStore } from '../store/algorithmStore';
 import { ALGORITHM_REGISTRY } from '../algorithms/types';
@@ -9,7 +9,7 @@ import type { AlgorithmCategory } from '../algorithms/types';
 export const DocumentationPage: React.FC = () => {
   const navigate = useNavigate();
   const { setConsoleOpen } = useAlgorithmStore();
-  const [activeTab, setActiveTab] = useState<'overview' | 'algorithms' | 'controls' | 'shortcuts' | 'accessibility' | 'setup' | 'creator' | 'console'>('overview');
+  const [activeTab, setActiveTab] = useState<'overview' | 'algorithms' | 'controls' | 'shortcuts' | 'accessibility' | 'creator' | 'console'>('overview');
 
   React.useEffect(() => {
     document.title = "AlgoNerve Documentation | Guides & Reference Manual";
@@ -26,7 +26,7 @@ export const DocumentationPage: React.FC = () => {
     { id: 'shortcuts' as const, label: 'Keyboard Shortcuts', icon: Keyboard },
     { id: 'console' as const, label: 'Interactive Console', icon: Terminal },
     { id: 'accessibility' as const, label: 'Accessibility (A11y)', icon: Accessibility },
-    { id: 'setup' as const, label: 'Local Configuration', icon: HelpCircle },
+
     { id: 'creator' as const, label: 'Developer Credits', icon: User },
   ];
 
@@ -318,48 +318,6 @@ export const DocumentationPage: React.FC = () => {
             </div>
           )}
 
-          {/* 6. SETUP */}
-          {activeTab === 'setup' && (
-            <div className="flex flex-col gap-6">
-              <div>
-                <h1 className="text-2xl font-extrabold tracking-tight mb-2 text-zinc-900 dark:text-white">Local Configuration</h1>
-                <p className="text-sm text-zinc-500 dark:text-zinc-400 font-mono">Vite + TypeScript Local Environment</p>
-              </div>
-              <hr className="border-zinc-200 dark:border-zinc-800/60" />
-
-              <div className="space-y-4 text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed font-mono">
-                <div className="bg-zinc-100 dark:bg-zinc-950 p-4 rounded-xl border border-zinc-200 dark:border-zinc-800">
-                  <p className="text-xs text-zinc-400 uppercase mb-2 font-bold tracking-wider font-sans">Prerequisites</p>
-                  <p className="text-xs text-zinc-600 dark:text-zinc-400">Node.js (v18+) and npm/yarn installed.</p>
-                </div>
-                
-                <div className="bg-zinc-100 dark:bg-zinc-950 p-4 rounded-xl border border-zinc-200 dark:border-zinc-800 flex flex-col gap-3">
-                  <div>
-                    <p className="text-xs text-zinc-400 uppercase font-bold tracking-wider font-sans">1. Clone Repository & Install</p>
-                    <pre className="text-xs text-violet-600 dark:text-violet-400 overflow-x-auto whitespace-pre-wrap p-1.5 mt-1 rounded bg-zinc-200/50 dark:bg-zinc-900/60">
-                      git clone {"<repository-url>"}{"\n"}
-                      cd AlgoNerve{"\n"}
-                      npm install
-                    </pre>
-                  </div>
-
-                  <div>
-                    <p className="text-xs text-zinc-400 uppercase font-bold tracking-wider font-sans">2. Run Dev Server</p>
-                    <pre className="text-xs text-violet-600 dark:text-violet-400 overflow-x-auto whitespace-pre-wrap p-1.5 mt-1 rounded bg-zinc-200/50 dark:bg-zinc-900/60">
-                      npm run dev
-                    </pre>
-                  </div>
-
-                  <div>
-                    <p className="text-xs text-zinc-400 uppercase font-bold tracking-wider font-sans">3. Build production bundle</p>
-                    <pre className="text-xs text-violet-600 dark:text-violet-400 overflow-x-auto whitespace-pre-wrap p-1.5 mt-1 rounded bg-zinc-200/50 dark:bg-zinc-900/60">
-                      npm run build
-                    </pre>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
 
           {/* 7. CREATOR CREDITS */}
           {activeTab === 'creator' && (
