@@ -337,7 +337,7 @@ export const DocumentationPage: React.FC = () => {
                   <div>
                     <p className="text-xs text-zinc-400 uppercase font-bold tracking-wider font-sans">1. Clone Repository & Install</p>
                     <pre className="text-xs text-violet-600 dark:text-violet-400 overflow-x-auto whitespace-pre-wrap p-1.5 mt-1 rounded bg-zinc-200/50 dark:bg-zinc-900/60">
-                      git clone https://github.com/ProfessorAuggie/AlgoNerve.git{"\n"}
+                      git clone {"<repository-url>"}{"\n"}
                       cd AlgoNerve{"\n"}
                       npm install
                     </pre>

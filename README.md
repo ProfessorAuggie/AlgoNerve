@@ -164,7 +164,7 @@ Ensure you have **Node.js (v18+)** and **npm** installed.
 
 ### 1. Clone & Install Dependencies
 ```bash
-git clone https://github.com/ProfessorAuggie/AlgoNerve.git
+git clone <repository-url>
 cd AlgoNerve
 npm install
 ```
