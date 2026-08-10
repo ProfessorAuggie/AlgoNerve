@@ -366,7 +366,7 @@ export const DocumentationPage: React.FC = () => {
             <div className="flex flex-col gap-6">
               <div>
                 <h1 className="text-2xl font-extrabold tracking-tight mb-2 text-zinc-900 dark:text-white">Developer Credits</h1>
-                <p className="text-sm text-zinc-500 dark:text-zinc-400 font-mono">Creator Biography & LinkedIn Integration</p>
+                <p className="text-sm text-zinc-500 dark:text-zinc-400 font-mono">Creator Biography</p>
               </div>
               <hr className="border-zinc-200 dark:border-zinc-800/60" />
 
@@ -377,35 +377,9 @@ export const DocumentationPage: React.FC = () => {
                 <div className="flex-1 text-center md:text-left">
                   <h3 className="font-bold text-lg text-zinc-900 dark:text-white mb-1">Vaibhav Kushwaha</h3>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400 font-mono mb-3">Software Engineer | Full-Stack & Systems Developer</p>
-                  <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed mb-4">
+                  <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
                     Vaibhav is a software engineer passionate about developer tooling, backend microservices, performance tuning, and interactive educational visualizations. He built AlgoNerve to bridge the gap between algorithmic theory and visual state execution tracing.
                   </p>
-                  <div className="flex flex-wrap gap-2.5">
-                    <a
-                      href="https://www.linkedin.com/in/professorauggie/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 bg-violet-600 hover:bg-violet-600 text-white font-semibold text-xs py-2 px-4 rounded-xl transition-all duration-300 shadow-md shadow-violet-950/30"
-                    >
-                      Connect on LinkedIn
-                    </a>
-                    <a
-                      href="https://professor-auggie.vercel.app/"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-white font-semibold text-xs py-2 px-4 rounded-xl transition-all duration-300 border border-zinc-300 dark:border-zinc-700 shadow-sm"
-                    >
-                      Visit Portfolio
-                    </a>
-                    <a
-                      href="https://github.com/ProfessorAuggie"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-white font-semibold text-xs py-2 px-4 rounded-xl transition-all duration-300 border border-zinc-300 dark:border-zinc-700 shadow-sm"
-                    >
-                      Explore GitHub
-                    </a>
-                  </div>
                 </div>
               </div>
             </div>
@@ -496,11 +470,7 @@ export const DocumentationPage: React.FC = () => {
 
       {/* Footer */}
       <footer className="w-full border-t border-zinc-200 dark:border-zinc-900 py-6 text-center text-xs font-mono text-zinc-500 dark:text-zinc-600 z-10 bg-zinc-50 dark:bg-zinc-950/80 backdrop-blur-md transition-colors duration-300">
-        © 2026 AlgoNerve. Created by <a href="https://www.linkedin.com/in/professorauggie/" target="_blank" rel="noopener noreferrer" className="text-violet-600 dark:text-violet-400 hover:text-violet-500 dark:hover:text-violet-300 hover:underline">Vaibhav Kushwaha</a>. All Rights Reserved.
-        <span className="mx-2">|</span>
-        <a href="https://professor-auggie.vercel.app/" target="_blank" rel="noopener noreferrer" className="text-violet-600 dark:text-violet-400 hover:text-violet-500 dark:hover:text-violet-300 hover:underline">Portfolio</a>
-        <span className="mx-2">|</span>
-        <a href="https://github.com/ProfessorAuggie" target="_blank" rel="noopener noreferrer" className="text-violet-600 dark:text-violet-400 hover:text-violet-500 dark:hover:text-violet-300 hover:underline">GitHub</a>
+        © 2026 AlgoNerve. Created by <span className="text-violet-600 dark:text-violet-400">Vaibhav Kushwaha</span>. All Rights Reserved.
       </footer>
     </div>
   );

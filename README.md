@@ -194,5 +194,3 @@ npm run build
 ## 👨‍💻 Creator & Credits
 
 Designed and developed by **Vaibhav Kushwaha**.
-- **LinkedIn**: [https://www.linkedin.com/in/professorauggie/](https://www.linkedin.com/in/professorauggie/)
-- **GitHub**: [https://github.com/ProfessorAuggie](https://github.com/ProfessorAuggie)
