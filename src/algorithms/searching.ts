@@ -44,7 +44,7 @@ export function generateLinearSearchSteps(arr: number[], target: number): Step[]
     createSearchingStep(
       stepId++,
       'init',
-      `Initial state: Searching for target ${target} in the array.`,
+      `Look for ${target} in this list of ${n} values. The first position has index 0.`,
       1,
       array,
       [],
@@ -59,7 +59,7 @@ export function generateLinearSearchSteps(arr: number[], target: number): Step[]
       createSearchingStep(
         stepId++,
         'compare',
-        `Checking index ${i}: Compare array[${i}] (${array[i]}) with target ${target}.`,
+        `At index ${i}, the value is ${array[i]}. ${array[i] === target ? 'This matches the target.' : `It differs from ${target}, so ${i+1 < n ? 'move one place to the right' : 'the list is exhausted'}.`}`,
         3,
         array,
         [i],
@@ -74,7 +74,7 @@ export function generateLinearSearchSteps(arr: number[], target: number): Step[]
         createSearchingStep(
           stepId++,
           'found',
-          `Target ${target} found at index ${i}!`,
+          `Stop at index ${i}. This is the first occurrence of ${target}.`,
           4,
           array,
           [],
@@ -89,9 +89,9 @@ export function generateLinearSearchSteps(arr: number[], target: number): Step[]
   if (foundIdx === -1) {
     steps.push(
       createSearchingStep(
-        stepId++,
+        stepId,
         'not-found',
-        `Finished scanning the array. Target ${target} was not found.`,
+        `None of the ${n} values matched ${target}. Return −1 to signal that the target is missing.`,
         6,
         array,
         [],
@@ -103,10 +103,10 @@ export function generateLinearSearchSteps(arr: number[], target: number): Step[]
     // Final step
     steps.push(
       createSearchingStep(
-        stepId++,
+        stepId,
         'done',
-        `Linear Search complete. Target found at index ${foundIdx}.`,
-        7,
+        `Return index ${foundIdx}. The search took ${foundIdx + 1} ${foundIdx ? 'comparisons' : 'comparison'}.`,
+        4,
         array,
         [],
         [],
@@ -130,7 +130,7 @@ export function generateBinarySearchSteps(arr: number[], target: number): Step[]
     createSearchingStep(
       stepId++,
       'init',
-      `Initial state: Sorted array. Searching for target ${target}.`,
+      `Find ${target} in the sorted list. Start with the full range from index 0 to ${n - 1}.`,
       1,
       array,
       [],
@@ -152,7 +152,7 @@ export function generateBinarySearchSteps(arr: number[], target: number): Step[]
       createSearchingStep(
         stepId++,
         'midpoint',
-        `Calculate mid index: Math.floor((${left} + ${right}) / 2) = ${mid}. Mid value is array[${mid}] (${array[mid]}).`,
+        `Average the bounds ${left} and ${right}${(left + right) % 2 ? ' and round down' : ''}. The middle index is ${mid}, where the value is ${array[mid]}.`,
         3,
         array,
         [],
@@ -169,7 +169,7 @@ export function generateBinarySearchSteps(arr: number[], target: number): Step[]
       createSearchingStep(
         stepId++,
         'compare',
-        `Compare mid value array[${mid}] (${array[mid]}) with target ${target}.`,
+        `Compare ${array[mid]} with the target, ${target}. ${array[mid] === target ? 'The two values match.' : 'Which side can you rule out?'}`,
         4,
         array,
         [mid],
@@ -188,7 +188,7 @@ export function generateBinarySearchSteps(arr: number[], target: number): Step[]
         createSearchingStep(
           stepId++,
           'found',
-          `Target ${target} matches array[${mid}] (${array[mid]}). Target found!`,
+          `The middle value matches ${target}. The search can stop at index ${mid}.`,
           5,
           array,
           [],
@@ -206,7 +206,7 @@ export function generateBinarySearchSteps(arr: number[], target: number): Step[]
         createSearchingStep(
           stepId++,
           'narrow-right',
-          `Since array[${mid}] (${array[mid]}) < target ${target}, search right half: set left pointer to mid + 1 (${mid + 1}).`,
+          `${array[mid]} is less than ${target}. Discard index ${mid} and everything to its left. The new left bound is ${mid + 1}.`,
           7,
           array,
           [],
@@ -223,7 +223,7 @@ export function generateBinarySearchSteps(arr: number[], target: number): Step[]
         createSearchingStep(
           stepId++,
           'narrow-left',
-          `Since array[${mid}] (${array[mid]}) > target ${target}, search left half: set right pointer to mid - 1 (${mid - 1}).`,
+          `${array[mid]} is greater than ${target}. Discard index ${mid} and everything to its right. The new right bound is ${mid - 1}.`,
           9,
           array,
           [],
@@ -241,10 +241,10 @@ export function generateBinarySearchSteps(arr: number[], target: number): Step[]
   if (foundIdx === -1) {
     steps.push(
       createSearchingStep(
-        stepId++,
+        stepId,
         'not-found',
-        `Search range empty (left > right). Target ${target} was not found.`,
-        11,
+        `The left bound has passed the right bound. No values remain to check, so return −1 for the missing target ${target}.`,
+        10,
         array,
         [],
         [],
@@ -254,10 +254,10 @@ export function generateBinarySearchSteps(arr: number[], target: number): Step[]
   } else {
     steps.push(
       createSearchingStep(
-        stepId++,
+        stepId,
         'done',
-        `Binary Search complete. Target found at index ${foundIdx}.`,
-        12,
+        `Return index ${foundIdx}, the position of ${target} in the sorted list.`,
+        5,
         array,
         [],
         [],
@@ -436,7 +436,7 @@ export function generateTernarySearchSteps(arr: number[], target: number): Step[
   if (foundIdx === -1) {
     steps.push(
       createSearchingStep(
-        stepId++,
+        stepId,
         'not-found',
         `Search range empty (left > right). Target ${target} was not found.`,
         12,
@@ -449,10 +449,10 @@ export function generateTernarySearchSteps(arr: number[], target: number): Step[
   } else {
     steps.push(
       createSearchingStep(
-        stepId++,
+        stepId,
         'done',
         `Ternary Search complete. Target found at index ${foundIdx}.`,
-        13,
+        steps[steps.length - 1].codeLine,
         array,
         [],
         [],
@@ -513,8 +513,8 @@ export function generateJumpSearchSteps(arr: number[], target: number): Step[] {
     createSearchingStep(
       stepId++,
       'jump-limit',
-      `Target ${target} is within block range [${prev}, ${Math.min(curr, n) - 1}]. Commencing linear search.`,
-      5,
+      `If ${target} is present, it must lie between indices ${prev} and ${Math.min(curr, n) - 1}. Check this block one value at a time.`,
+      6,
       array,
       [],
       [],
@@ -564,7 +564,7 @@ export function generateJumpSearchSteps(arr: number[], target: number): Step[] {
   if (foundIdx === -1) {
     steps.push(
       createSearchingStep(
-        stepId++,
+        stepId,
         'not-found',
         `Linear scan completed. Target ${target} was not found.`,
         10,
@@ -577,10 +577,10 @@ export function generateJumpSearchSteps(arr: number[], target: number): Step[] {
   } else {
     steps.push(
       createSearchingStep(
-        stepId++,
+        stepId,
         'done',
         `Jump Search complete. Target found at index ${foundIdx}.`,
-        11,
+        8,
         array,
         [],
         [],
@@ -613,7 +613,7 @@ export function generateExponentialSearchSteps(arr: number[], target: number): S
   );
 
   if (n === 0) {
-    steps.push(createSearchingStep(stepId++, 'not-found', 'Array is empty.', 2, array));
+    steps.push(createSearchingStep(stepId, 'not-found', 'Array is empty.', 2, array));
     return steps;
   }
 
@@ -632,7 +632,7 @@ export function generateExponentialSearchSteps(arr: number[], target: number): S
   if (array[0] === target) {
     steps.push(
       createSearchingStep(
-        stepId++,
+        stepId,
         'found',
         `Target ${target} found at index 0!`,
         4,
@@ -651,7 +651,7 @@ export function generateExponentialSearchSteps(arr: number[], target: number): S
       createSearchingStep(
         stepId++,
         'exponential-step',
-        `Range doubling: checking index ${i} value (${array[i]}). Since it's <= target ${target}, double search bound index.`,
+        `The value at index ${i} is ${array[i]}, at most ${target}. Double the bound to ${2 * i}.`,
         6,
         array,
         [i],
@@ -672,7 +672,7 @@ export function generateExponentialSearchSteps(arr: number[], target: number): S
     createSearchingStep(
       stepId++,
       'range-determined',
-      `Search range determined: target ${target} lies within [${left}, ${right}]. Commencing Binary Search in this range.`,
+      `If ${target} is present, searching indices ${left} through ${right} will find it. Use binary search on that interval.`,
       8,
       array,
       [],
@@ -733,10 +733,10 @@ export function generateExponentialSearchSteps(arr: number[], target: number): S
   if (foundIdx === -1) {
     steps.push(
       createSearchingStep(
-        stepId++,
+        stepId,
         'not-found',
         `Binary search range empty. Target ${target} was not found.`,
-        13,
+        14,
         array,
         [],
         [],
@@ -746,10 +746,10 @@ export function generateExponentialSearchSteps(arr: number[], target: number): S
   } else {
     steps.push(
       createSearchingStep(
-        stepId++,
+        stepId,
         'done',
         `Exponential Search complete. Target found at index ${foundIdx}.`,
-        14,
+        11,
         array,
         [],
         [],
@@ -786,10 +786,12 @@ export function generateInterpolationSearchSteps(arr: number[], target: number):
   let foundIdx = -1;
 
   while (low <= high && target >= array[low] && target <= array[high]) {
-    if (low === high) {
-      if (array[low] === target) {
-        foundIdx = low;
-      }
+    if (array[low] === array[high]) {
+      // All remaining keys equal the target. The interpolation denominator is zero.
+      foundIdx = low;
+      steps.push(createSearchingStep(stepId++, 'found',
+        `Every remaining value equals ${target}. Use the first index in this range, ${low}.`,
+        4, array, [], [], [low], undefined, low, high, low));
       break;
     }
 
@@ -800,7 +802,7 @@ export function generateInterpolationSearchSteps(arr: number[], target: number):
       createSearchingStep(
         stepId++,
         'probe',
-        `Probing index estimated via formula: pos = ${low} + ((${target} - ${array[low]}) * (${high} - ${low})) / (${array[high]} - ${array[low]}) = ${pos}. Value at pos is ${array[pos]}.`,
+        `Estimate index ${low} + floor((${target} − ${array[low]}) × (${high} − ${low}) / (${array[high]} − ${array[low]})) = ${pos}. The value there is ${array[pos]}.`,
         3,
         array,
         [pos],
@@ -870,7 +872,7 @@ export function generateInterpolationSearchSteps(arr: number[], target: number):
   if (foundIdx === -1) {
     steps.push(
       createSearchingStep(
-        stepId++,
+        stepId,
         'not-found',
         `Search boundaries crossed or out of range. Target ${target} was not found.`,
         10,
@@ -883,10 +885,10 @@ export function generateInterpolationSearchSteps(arr: number[], target: number):
   } else {
     steps.push(
       createSearchingStep(
-        stepId++,
+        stepId,
         'done',
         `Interpolation Search complete. Target found at index ${foundIdx}.`,
-        11,
+        4,
         array,
         [],
         [],
@@ -939,7 +941,7 @@ export function generateFibonacciSearchSteps(arr: number[], target: number): Ste
       createSearchingStep(
         stepId++,
         'compare',
-        `Checking Fibonacci index index = min(offset + fibM2, n-1) => min(${offset} + ${fibM2}, ${n - 1}) = ${i}. Comparing array[${i}] (${array[i]}) with target ${target}.`,
+        `Probe index min(${offset} + ${fibM2}, ${n - 1}) = ${i}. Compare ${array[i]} with the target ${target}.`,
         3,
         array,
         [i]
@@ -1006,7 +1008,7 @@ export function generateFibonacciSearchSteps(arr: number[], target: number): Ste
   }
 
   // Check last element if applicable
-  if (fibM1 === 1 && offset + 1 < n && array[offset + 1] === target) {
+  if (foundIdx === -1 && fibM1 === 1 && offset + 1 < n && array[offset + 1] === target) {
     foundIdx = offset + 1;
     steps.push(
       createSearchingStep(
@@ -1025,7 +1027,7 @@ export function generateFibonacciSearchSteps(arr: number[], target: number): Ste
   if (foundIdx === -1) {
     steps.push(
       createSearchingStep(
-        stepId++,
+        stepId,
         'not-found',
         `Fibonacci interval collapsed. Target ${target} was not found.`,
         13,
@@ -1038,10 +1040,10 @@ export function generateFibonacciSearchSteps(arr: number[], target: number): Ste
   } else {
     steps.push(
       createSearchingStep(
-        stepId++,
+        stepId,
         'done',
         `Fibonacci Search complete. Target found at index ${foundIdx}.`,
-        14,
+        steps[steps.length - 1].codeLine,
         array,
         [],
         [],

@@ -1,293 +1,251 @@
-import React, { useEffect } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
-import { useAlgorithmStore } from '../store/algorithmStore';
-import { SortingView } from '../visualizers/SortingView';
-import { GraphView } from '../visualizers/GraphView';
-import { TreeView } from '../visualizers/TreeView';
-import { DPView } from '../visualizers/DPView';
-import { RecursionView } from '../visualizers/RecursionView';
-import { ChessboardView } from '../visualizers/ChessboardView';
-import { ListStructureView } from '../visualizers/ListStructureView';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Link, useLocation } from 'react-router-dom'
+import {
+  ArrowLeft, ArrowRight, Check, ChevronLeft, ChevronRight, Lightbulb, List, Pause,
+  Play, RotateCcw, SlidersHorizontal, Trophy, X,
+} from 'lucide-react'
+import { chapters, lessons, lessonPath, numberLabel } from '../catalog'
+import type { AlgorithmMeta, Step } from '../algorithms/types'
+import { useAlgorithmStore } from '../store/algorithmStore'
+import { guides } from '../lessons'
+import { insights } from '../lessons/insights'
+import { getProgress, recordStep } from '../progress'
+import { hasInput } from '../inputs/config'
+import { InputPanel } from '../inputs/InputPanel'
+import { Diagram } from '../visualizers/Diagram'
+import { Tiles } from '../Tiles'
+import { Modal } from '../Modal'
+import { pseudocode } from '../code'
 
+const titles: Record<string, string> = {
+  init: 'Set up the example', done: 'Read the result', midpoint: 'Find the middle',
+  compare: 'Compare values', found: 'Target found', 'not-found': 'No match',
+  'narrow-right': 'Search the right half', 'narrow-left': 'Search the left half',
+  'outer-loop': 'Start a pass', 'sorted': 'Lock in a value', 'new-min': 'Update the candidate',
+  'no-swap': 'Keep the order', 'partition-end': 'Place the pivot', 'pivot': 'Choose a pivot',
+  'exponential-step': 'Double the bound', 'jump-limit': 'Locate the block',
+  'dfs1': 'Start the first search', 'dfs2': 'Search from the endpoint', addEdge: 'Add an edge',
+  'eval-operator': 'Apply the operator', 'calc': 'Calculate the result', 'select-min-f': 'Choose the lowest score',
+  'avl-double-prep': 'Prepare a double rotation', 'avl-insert-start': 'Find the insertion point',
+  'avl-insert-leaf': 'Insert a leaf', 'avl-compare': 'Compare keys', 'avl-rebalanced': 'Check the balance',
+  'rotate-left-prep': 'Rotate left', 'rotate-right-prep': 'Rotate right', 'record-inorder': 'Record the value',
+  'eval': 'Evaluate the expression', 'heapify-compare': 'Compare children', 'heapify-swap': 'Restore the heap',
+  'recurse-1': 'Clear the top disks', 'recurse-2': 'Rebuild the tower',
+}
+function title(step: Step, guided: boolean) {
+  if (guided) return step.action
+  return titles[step.action] ?? step.action.replace(/[-_]/g, ' ').replace(/^./, x => x.toUpperCase())
+}
 
-
-import { Player } from '../controls/Player';
-import { SpeedControl } from '../controls/SpeedControl';
-import { Timeline } from '../controls/Timeline';
-import { NarrationPanel } from '../controls/NarrationPanel';
-import { CodePanel } from '../controls/CodePanel';
-import { ComplexityBadge } from '../controls/ComplexityBadge';
-import { ThemeToggle } from '../controls/ThemeToggle';
-
-import { ArrayInput } from '../inputs/ArrayInput';
-import { GraphInput } from '../inputs/GraphInput';
-import { DPInput } from '../inputs/DPInput';
-
-import { ChevronLeft, HelpCircle, BookOpen, Terminal } from 'lucide-react';
-
-
-export const VisualizerPage: React.FC = () => {
-  const { id } = useParams<{ id: string }>();
-  const navigate = useNavigate();
-  const {
-    selectedAlgo,
-    selectAlgorithm,
-    steps,
-    currentStepIndex,
-    isPlaying,
-    setIsPlaying,
-    nextStep,
-    prevStep,
-    resetPlayback,
-    setConsoleOpen,
-  } = useAlgorithmStore();
-
-  // Route fallback or algorithm loading
-  useEffect(() => {
-    if (id) {
-      selectAlgorithm(id);
+function useLesson(id: string) {
+  const key = useLocation().key
+  useLayoutEffect(() => {
+    const {selectAlgorithm, setStepIndex, setIsPlaying} = useAlgorithmStore.getState()
+    const {positions, completed, last} = getProgress()
+    selectAlgorithm(id)
+    const {steps} = useAlgorithmStore.getState()
+    const saved = positions[id]
+    if (Number.isInteger(saved) && (!completed[id] || last === id || saved < steps.length - 1)) {
+      setStepIndex(saved)
     }
-  }, [id, selectAlgorithm]);
-
-  // Dynamic SEO Metadata updates
-  useEffect(() => {
-    if (selectedAlgo) {
-      document.title = `${selectedAlgo.name} Visualizer | AlgoNerve`;
-      const metaDesc = document.querySelector('meta[name="description"]');
-      if (metaDesc) {
-        metaDesc.setAttribute('content', `${selectedAlgo.name} simulation on AlgoNerve. ${selectedAlgo.description} Learn space complexity, time complexity, and step execution.`);
-      }
+    function save() {
+      const state = useAlgorithmStore.getState()
+      if (state.selectedAlgo?.id === id) recordStep(id, state.currentStepIndex, state.steps.length)
     }
-  }, [selectedAlgo]);
+    save()
+    const unsubscribe = useAlgorithmStore.subscribe((next, prev) => {
+      if (next.currentStepIndex !== prev.currentStepIndex || next.steps !== prev.steps) save()
+    })
+    return () => { unsubscribe(); setIsPlaying(false) }
+  }, [id, key])
 
-  // Keyboard Shortcuts Setup
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Ignore if typing inside text fields/inputs
-      const activeEl = document.activeElement;
-      if (activeEl && (activeEl.tagName === 'INPUT' || activeEl.tagName === 'SELECT' || activeEl.tagName === 'TEXTAREA')) {
-        return;
-      }
-
-      switch (e.code) {
-        case 'Space':
-          e.preventDefault();
-          setIsPlaying(!isPlaying);
-          break;
-        case 'ArrowRight':
-          e.preventDefault();
-          nextStep();
-          break;
-        case 'ArrowLeft':
-          e.preventDefault();
-          prevStep();
-          break;
-        case 'KeyR':
-          e.preventDefault();
-          resetPlayback();
-          break;
-        default:
-          break;
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
+    const onKey = (event: KeyboardEvent) => {
+      const el = event.target as HTMLElement
+      if (event.ctrlKey || event.metaKey || event.altKey || event.defaultPrevented ||
+          el.closest('input,textarea,select,[contenteditable]') || document.querySelector('dialog[open],.is-menu-open')) return
+      const state = useAlgorithmStore.getState()
+      if (event.key === 'ArrowLeft') state.prevStep()
+      else if (event.key === 'ArrowRight') state.nextStep()
+      else if (event.key.toLowerCase() === 'r') state.resetPlayback()
+      else if (event.key === ' ' && !el.closest('button,a')) state.setIsPlaying(!state.isPlaying)
+      else return
+      event.preventDefault()
+    }
+    const onHidden = () => { if (document.hidden) useAlgorithmStore.getState().setIsPlaying(false) }
+    window.addEventListener('keydown',onKey)
+    document.addEventListener('visibilitychange',onHidden)
     return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isPlaying, setIsPlaying, nextStep, prevStep, resetPlayback]);
-
-  if (!selectedAlgo) {
-    return (
-      <div className="min-h-screen bg-zinc-950 flex items-center justify-center font-mono text-zinc-500 text-xs">
-        Loading visualizer context...
-      </div>
-    );
-  }
-
-  const currentStep = steps[currentStepIndex];
-
-  // Map active visualization categories to their views
-  const renderVisualizer = () => {
-    if (!currentStep) return null;
-    switch (selectedAlgo.category) {
-      case 'searching':
-      case 'sorting':
-      case 'segmenttrees':
-      case 'hashing':
-      case 'greedy':
-      case 'bitmanipulation':
-      case 'randomized':
-      case 'strings':
-        return <SortingView step={currentStep} />;
-      case 'stack':
-      case 'queue-deque':
-      case 'linkedlist':
-        return <ListStructureView step={currentStep} />;
-      case 'graphtraversal':
-      case 'shortestpath':
-      case 'mst':
-      case 'topological':
-      case 'connectivity':
-      case 'cycledetection':
-      case 'networkflow':
-      case 'advancedgraph':
-      case 'geometry':
-        return <GraphView step={currentStep} />;
-      case 'bst':
-      case 'balancedtrees':
-      case 'binarytrees':
-        return <TreeView step={currentStep} />;
-      case 'dp':
-      case 'matrix':
-      case 'ml':
-        return <DPView step={currentStep} />;
-      case 'recursion':
-      case 'numbertheory':
-      case 'parallel':
-      case 'divideandconquer':
-        return <RecursionView step={currentStep} />;
-      case 'backtracking':
-        return <ChessboardView step={currentStep} />;
-      default:
-        return null;
+      window.removeEventListener('keydown',onKey)
+      document.removeEventListener('visibilitychange',onHidden)
     }
-  };
+  }, [])
+}
 
-  // Map active category inputs
-  const renderInputs = () => {
-    switch (selectedAlgo.category) {
-      case 'searching':
-      case 'sorting':
-      case 'stack':
-      case 'queue-deque':
-      case 'linkedlist':
-      case 'segmenttrees':
-      case 'hashing':
-      case 'greedy':
-      case 'bitmanipulation':
-      case 'randomized':
-      case 'strings':
-        return <ArrayInput />;
-      case 'graphtraversal':
-      case 'shortestpath':
-      case 'mst':
-      case 'topological':
-      case 'connectivity':
-      case 'cycledetection':
-      case 'networkflow':
-      case 'advancedgraph':
-      case 'geometry':
-        return <GraphInput />;
-      case 'bst':
-      case 'balancedtrees':
-      case 'binarytrees':
-      case 'dp':
-      case 'recursion':
-      case 'backtracking':
-      case 'matrix':
-      case 'ml':
-      case 'numbertheory':
-      case 'parallel':
-      case 'divideandconquer':
-        return <DPInput />;
-      default:
-        return null;
+function Timeline({guided}: {guided:boolean}) {
+  const {steps,currentStepIndex:index,setStepIndex,prevStep,nextStep} = useAlgorithmStore()
+  const rail = useRef<HTMLDivElement>(null)
+  const first = Math.max(0, Math.min(index - 10, steps.length - 21))
+  useLayoutEffect(() => {
+    const list = rail.current!
+    const current = list.querySelector<HTMLElement>('.is-active')!
+    const updateEdges = () => {
+      list.classList.toggle('has-earlier', list.scrollLeft > 1)
+      list.classList.toggle('has-later', list.scrollLeft + list.clientWidth < list.scrollWidth - 1)
     }
-  };
-
-  return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col relative overflow-x-hidden transition-colors duration-300">
-      {/* Background decoration */}
-      <div className="absolute top-0 right-0 w-[40%] h-[40%] rounded-full bg-violet-900/5 dark:bg-violet-900/10 blur-[120px] pointer-events-none" />
-
-      {/* Header bar */}
-      <header className="px-4 py-3 sm:px-6 sm:py-4 border-b border-zinc-200 dark:border-zinc-900 bg-white/80 dark:bg-zinc-950/80 backdrop-blur-md sticky top-0 z-30 flex items-center justify-between transition-colors duration-300">
-        <div className="flex items-center gap-2 sm:gap-4">
-          <button
-            onClick={() => navigate('/')}
-            className="p-1.5 sm:p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white transition-colors"
-            aria-label="Back to dashboard"
-          >
-            <ChevronLeft size={16} />
-          </button>
-          
-          <div className="flex flex-col">
-            <div className="flex items-center gap-1.5 sm:gap-2">
-              <h2 className="font-bold text-sm sm:text-base text-zinc-900 dark:text-white">{selectedAlgo.name}</h2>
-              <span className="hidden sm:inline-flex text-[9px] font-mono font-bold bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300 border border-violet-200 dark:border-violet-850 px-2 py-0.5 rounded-full uppercase tracking-wider">
-                {selectedAlgo.category}
-              </span>
-            </div>
-            <span className="hidden sm:block text-[10px] text-zinc-500 dark:text-zinc-500 font-mono">Real-Time Traversal Visualizer</span>
-          </div>
-        </div>
-
-        {/* Short info/help guides */}
-        <div className="flex items-center gap-2 sm:gap-4 text-xs font-mono text-zinc-500">
-          <div className="hidden md:flex items-center gap-3 border-r border-zinc-200 dark:border-zinc-900 pr-4">
-            <span><kbd className="bg-zinc-200 dark:bg-zinc-900 px-1 rounded text-zinc-600 dark:text-zinc-400">Space</kbd> Play/Pause</span>
-            <span><kbd className="bg-zinc-200 dark:bg-zinc-900 px-1 rounded text-zinc-600 dark:text-zinc-400">←</kbd> Prev</span>
-            <span><kbd className="bg-zinc-200 dark:bg-zinc-900 px-1 rounded text-zinc-600 dark:text-zinc-400">→</kbd> Next</span>
-            <span><kbd className="bg-zinc-200 dark:bg-zinc-900 px-1 rounded text-zinc-600 dark:text-zinc-400">R</kbd> Reset</span>
-          </div>
-          <Link
-            to="/documentation"
-            className="text-xs text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-white transition-colors flex items-center p-1.5 rounded-lg border border-transparent hover:border-zinc-200 dark:hover:border-zinc-800"
-            title="Open Documentation"
-          >
-            <span className="hidden sm:inline">Documentation</span>
-            <BookOpen size={15} className="sm:hidden" />
-          </Link>
-          <button
-            onClick={() => setConsoleOpen(true)}
-            className="bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-900 dark:hover:bg-zinc-800 border border-zinc-300 dark:border-zinc-800 text-zinc-800 dark:text-zinc-300 font-semibold text-xs p-1.5 sm:py-1.5 sm:px-3 rounded-lg transition-all duration-300 flex items-center"
-          >
-            <span className="hidden sm:inline">Interactive Console</span>
-            <Terminal size={14} className="sm:hidden" />
-          </button>
-          <HelpCircle size={15} className="text-zinc-500 hover:text-zinc-700 dark:text-zinc-500 dark:hover:text-zinc-300 cursor-pointer transition-colors hidden xs:block" />
-          <ThemeToggle />
-        </div>
-      </header>
-
-      {/* Core split layout */}
-      <main className="flex-1 w-full max-w-7xl mx-auto px-4 py-4 sm:px-6 sm:py-6 grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6 z-10">
-        {/* Left Visualizer Dashboard Panel (2 cols) */}
-        <section className="lg:col-span-2 flex flex-col gap-4 sm:gap-6 h-full justify-between">
-          <div className="flex-1 min-h-[260px] sm:min-h-[350px] relative">
-            {renderVisualizer()}
-          </div>
-
-          {/* Bottom control hub */}
-          <div className="bg-white/80 dark:bg-zinc-900/40 border border-zinc-200 dark:border-zinc-800/80 p-3 sm:p-5 rounded-2xl backdrop-blur-sm shadow-md flex flex-col gap-3 sm:gap-4 transition-colors duration-300">
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-4">
-              <Player />
-              <SpeedControl />
-            </div>
-            
-            <div className="w-full">
-              <Timeline />
-            </div>
-
-            <div className="w-full">
-              <NarrationPanel />
-            </div>
-          </div>
-        </section>
-
-        {/* Right Details Config Panel (1 col) */}
-        <section className="flex flex-col gap-4 sm:gap-6 h-full justify-start">
-          {renderInputs()}
-          <CodePanel />
-          <ComplexityBadge />
-        </section>
-      </main>
-
-
-      <footer className="w-full border-t border-zinc-200 dark:border-zinc-900 py-4 text-center text-[10px] font-mono text-zinc-500 dark:text-zinc-700 bg-zinc-50 dark:bg-zinc-950/80 backdrop-blur-sm mt-auto z-10 transition-colors duration-300">
-        © 2026 AlgoNerve. Created by <span className="text-violet-600 dark:text-violet-400">Vaibhav Kushwaha</span>. All Rights Reserved.
-      </footer>
+    const centerStep = () => {
+      list.scrollLeft = current.offsetLeft + (current.offsetWidth - list.clientWidth) / 2
+      updateEdges()
+    }
+    centerStep()
+    const observer = new ResizeObserver(centerStep)
+    observer.observe(list)
+    list.addEventListener('scroll', updateEdges)
+    return () => {
+      list.removeEventListener('scroll', updateEdges)
+      observer.disconnect()
+    }
+  }, [index, steps])
+  return <section className="panel steps" aria-label="Lesson timeline">
+    <div className="steps__head">
+      <h2 className="eyebrow">In this lesson</h2>
+      <span className="steps__keys"><kbd>←</kbd><kbd>→</kbd> to step</span>
+      <span>Step {index+1} of {steps.length}</span>
     </div>
-  );
-};
+    <div className="steps__track">
+      <button className="steps__arrow" aria-label="Previous step" disabled={!index} onClick={prevStep}><ChevronLeft className="icon"/></button>
+      <div ref={rail} className="steps__rail">
+        {steps.slice(first, first + 21).map((step, offset) => {
+          const i = first + offset
+          const name = title(step, guided)
+          return <div key={i} className={'steps__item' + (i === index ? ' is-active' : i < index ? ' is-done' : '')}>
+            <button aria-current={i === index ? 'step' : undefined} onClick={() => setStepIndex(i)} title={name}>
+              <span className="steps__num">{i+1}</span><span className="steps__label" data-label={name}>{name}</span>
+            </button>
+          </div>
+        })}
+      </div>
+      <button className="steps__arrow" aria-label="Next step" disabled={index === steps.length-1} onClick={nextStep}><ChevronRight className="icon"/></button>
+    </div>
+    {steps.length > 10 && <input className="step-scrub" type="range" min={1} max={steps.length}
+      style={{backgroundSize: `${100 * index / (steps.length - 1)}% 4px, 100% 4px`}}
+      value={index+1} onChange={e => setStepIndex(e.currentTarget.valueAsNumber-1)} aria-label="Jump to step"/>}
+  </section>
+}
+
+function Controls({edit}: {edit?:()=>void}) {
+  const {isPlaying,setIsPlaying,speed,setSpeed,resetPlayback} = useAlgorithmStore()
+  const speeds = [1600,800,400,200]
+  return <div className="playback">
+    {edit && <button className="edit-input" onClick={edit}><SlidersHorizontal size={15}/> Edit input</button>}
+    <button title="Restart" aria-label="Restart" onClick={resetPlayback}><RotateCcw size={17}/></button>
+    <button className="play" aria-label={isPlaying ? 'Pause' : 'Play'} onClick={() => setIsPlaying(!isPlaying)}>
+      {isPlaying ? <Pause size={16} fill="currentColor"/> : <Play size={16} fill="currentColor"/>}
+    </button>
+    <select aria-label="Playback speed" value={speed} onChange={e => setSpeed(Number(e.target.value))}>
+      {!speeds.includes(speed) && <option value={speed}>{speed} ms</option>}
+      {speeds.map(ms => <option key={ms} value={ms}>{800/ms}×</option>)}
+    </select>
+  </div>
+}
+
+function Code({lines,active}:{lines:string[], active:number}) {
+  const block = useRef<HTMLPreElement>(null)
+  useLayoutEffect(() => {
+    const pre = block.current
+    const row = pre?.querySelector<HTMLElement>('.is-focus')
+    if (row && pre) pre.scrollTop = row.offsetTop - (pre.clientHeight-row.offsetHeight)/2
+  }, [active])
+  if (!lines.length) return null
+  return <section className="card code-panel">
+    <div className="code-panel__head"><List className="icon code-panel__icon"/><h2 className="card__title">Pseudocode</h2></div>
+    <pre className={'code' + (active > 0 && active <= lines.length ? ' has-focus' : '')} ref={block}><code>
+      {lines.map((line,i) => <span key={i} className={'code__line' + (i+1 === active ? ' is-focus' : '')}>
+        <i aria-hidden="true">{i+1}</i><span>{line.split(/(\b(?:procedure|if|then|else|while|function|for|in|do|end|return|break|repeat|until|and|or)\b)/g)
+          .map((part,j) => j%2 ? <b key={j} className="tok-kw">{part}</b> : part)}</span>
+      </span>)}
+    </code></pre>
+  </section>
+}
+
+export function VisualizerPage({algo, obscured}: {algo: AlgorithmMeta, obscured:boolean}) {
+  useLesson(algo.id)
+  const [editing, edit] = useState(false)
+  const {selectedAlgo, steps, currentStepIndex:index,prevStep,nextStep,sortOrder,setIsPlaying} = useAlgorithmStore()
+  useEffect(() => {
+    if (obscured) setIsPlaying(false)
+  }, [obscured, setIsPlaying])
+  const step = steps[index]
+  if (!step || selectedAlgo?.id !== algo.id) return null
+  const guide = guides[algo.id]
+  const chapter = chapters.find(c => c.id === algo.category)!
+  const next = lessons[lessons.indexOf(algo) + 1]
+  const last = index === steps.length - 1
+  const note = guide ? algo.description : insights[algo.id]
+  return <>
+    <main className="card lesson">
+      <div className="lesson__head">
+        <h1>{algo.name}</h1>
+        <div className="trail">
+          <div className="trail__text">
+            <span className="trail__chapter"><b className="trail__num">{numberLabel(chapter.index)}</b>{chapter.name}</span>
+            <span className="trail__lesson eyebrow">Lesson {chapter.lessons.indexOf(algo)+1} of {chapter.lessons.length}</span>
+          </div>
+          <svg viewBox="0 0 70 52" className="stairs" width={66} aria-hidden="true" stroke="var(--ink)" strokeWidth="1.6" strokeLinejoin="round">
+            {[2,1,0].map(i => <g key={i} transform={'translate(' + (3+i*17) + ' ' + (33-i*10) + ')'}>
+              <path d="M0 0 16 7 31 0 15 -7Z" fill="var(--paper-raised)"/>
+              <path d="M0 0 16 7v9L0 9Z" fill={i===1?'var(--coral)':'var(--paper)'}/>
+              <path d="M16 7 31 0v9l-15 7Z" fill="var(--paper-sunk)"/><path d="M16 7 31 0v9l-15 7Z" fill="url(#lab-fine-lines)"/>
+            </g>)}
+          </svg>
+        </div>
+      </div>
+      <div className="panel system-view">
+        <div className="scene-wrap">
+          {guide ? <Tiles frame={guide.steps[index]}/> : <Diagram step={step} algo={algo}/>}
+        </div>
+        <Controls edit={hasInput(algo.id) ? () => {setIsPlaying(false); edit(true)} : undefined}/>
+      </div>
+      <Timeline guided={!!guide}/>
+    </main>
+    <aside className="rail" aria-label="Walkthrough">
+      <section className="card step-card">
+        <div className="step-card__head">
+          <span className="eyebrow">Step {index+1} / {steps.length}</span>
+          <span className="chip chip--tag">{last ? 'Completed' : guide ? 'Example' : index === 0 ? 'Concept' : 'Walkthrough'}</span>
+        </div>
+        <div aria-live="polite" aria-atomic="true">
+          <h2 className="step-card__title">{title(step, !!guide)}</h2>
+          <div className="step-card__body">
+            {!index && !guide && <p>{algo.description}</p>}
+            <p>{step.description}</p>
+          </div>
+        </div>
+        <div className="note">
+          <span className="note__icon">{last ? <Check className="icon"/> : <Lightbulb className="icon"/>}</span>
+          <div><span className="eyebrow">{last ? 'Takeaway' : 'Notice'}</span><p>{note}</p></div>
+        </div>
+        <div className="step-card__nav">
+          <button disabled={!index} className="btn" onClick={prevStep}><ArrowLeft className="icon"/> Back</button>
+          {last ? <Link className="btn btn--primary" to={next ? lessonPath(next.id) : '/progress'}>
+            <span>{next ? 'Next lesson: '+next.name : 'See your progress'}</span><ArrowRight className="icon"/>
+          </Link> : <button className="btn btn--primary" onClick={nextStep}>
+            <span>Next: {title(steps[index+1], !!guide)}</span><ArrowRight className="icon"/>
+          </button>}
+        </div>
+      </section>
+      <Code lines={pseudocode(algo.id, sortOrder)} active={guide ? 0 : step.codeLine}/>
+      <section className="card costs">
+        <h2 className="card__title">Complexity</h2>
+        <dl><div><dt>Time</dt><dd>{algo.timeComplexity}</dd></div><div><dt>Space</dt><dd>{algo.spaceComplexity}</dd></div></dl>
+        <Link className="challenge-link" to={'/challenges?lesson=' + algo.id}><Trophy size={16}/>Test your understanding <ArrowRight size={15}/></Link>
+      </section>
+    </aside>
+    {editing && <Modal title="Edit input" close={() => edit(false)}>
+      <section className="card input-dialog">
+        <header><h2>Edit input</h2><button className="tool-btn tool-btn--icon" aria-label="Close" onClick={() => edit(false)}><X size={19}/></button></header>
+        <InputPanel onApply={() => edit(false)}/>
+      </section>
+    </Modal>}
+  </>
+}

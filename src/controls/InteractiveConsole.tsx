@@ -1,19 +1,19 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Modal } from '../Modal';
+import { currentTheme, setTheme } from '../theme';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAlgorithmStore } from '../store/algorithmStore';
 import { ALGORITHM_REGISTRY } from '../algorithms/types';
 import { X, Terminal, CornerDownLeft, Trash2 } from 'lucide-react';
 
-export const InteractiveConsole: React.FC = () => {
+export function InteractiveConsole({ close }: { close: () => void }) {
   const navigate = useNavigate();
+  const { pathname } = useLocation();
   const {
-    isConsoleOpen,
-    setConsoleOpen,
     consoleLogs,
     addConsoleLog,
     clearConsoleLogs,
     selectedAlgo,
-    selectAlgorithm,
     setIsPlaying,
     nextStep,
     prevStep,
@@ -23,61 +23,17 @@ export const InteractiveConsole: React.FC = () => {
   } = useAlgorithmStore();
 
   const [inputVal, setInputVal] = useState('');
-  const [history, setHistory] = useState<string[]>([]);
+  const [history, setHistory] = useState(() => consoleLogs.filter(log => log.type === 'input').slice(-50).map(log => log.text).reverse());
   const [historyIdx, setHistoryIdx] = useState(-1);
 
   const logsEndRef = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
 
   // Auto-scroll terminal to bottom
   useEffect(() => {
     if (logsEndRef.current) {
       logsEndRef.current.scrollIntoView({ behavior: 'smooth' });
     }
-  }, [consoleLogs, isConsoleOpen]);
-
-  // Focus input on console open
-  useEffect(() => {
-    if (isConsoleOpen) {
-      setTimeout(() => {
-        inputRef.current?.focus();
-      }, 300);
-    }
-  }, [isConsoleOpen]);
-
-  // Global key bindings to toggle console
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      // Toggle console with backtick
-      if (e.key === '`') {
-        const activeEl = document.activeElement;
-        const isTyping =
-          activeEl &&
-          (activeEl.tagName === 'INPUT' ||
-            activeEl.tagName === 'SELECT' ||
-            activeEl.tagName === 'TEXTAREA');
-
-        // Allow backtick toggle if not typing in other inputs, OR if typing inside our own console input
-        if (!isTyping || activeEl === inputRef.current) {
-          e.preventDefault();
-          setConsoleOpen(!isConsoleOpen);
-        }
-      }
-
-      // Close console with Escape
-      if (e.key === 'Escape' && isConsoleOpen) {
-        e.preventDefault();
-        setConsoleOpen(false);
-      }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [isConsoleOpen, setConsoleOpen]);
-
-  if (!isConsoleOpen) return null;
+  }, [consoleLogs]);
 
   const processCommand = (line: string) => {
     const trimmed = line.trim();
@@ -175,16 +131,14 @@ export const InteractiveConsole: React.FC = () => {
           addConsoleLog('error', `Algorithm "${id}" not found. Type "list" to view all IDs.`);
         } else {
           addConsoleLog('system', `Loading ${algo.name} visualizer...`);
-          selectAlgorithm(algo.id);
           navigate(`/visualize/${algo.id}`);
-          // Close console on small screens or keep open
-          // setConsoleOpen(false);
+          close();
         }
         break;
       }
 
       case 'play':
-        if (!selectedAlgo) {
+        if (!selectedAlgo || !pathname.startsWith('/visualize/')) {
           addConsoleLog('error', 'No active algorithm visualizer loaded.');
         } else {
           setIsPlaying(true);
@@ -193,7 +147,7 @@ export const InteractiveConsole: React.FC = () => {
         break;
 
       case 'pause':
-        if (!selectedAlgo) {
+        if (!selectedAlgo || !pathname.startsWith('/visualize/')) {
           addConsoleLog('error', 'No active algorithm visualizer loaded.');
         } else {
           setIsPlaying(false);
@@ -203,7 +157,7 @@ export const InteractiveConsole: React.FC = () => {
 
       case 'next':
       case 'step':
-        if (!selectedAlgo) {
+        if (!selectedAlgo || !pathname.startsWith('/visualize/')) {
           addConsoleLog('error', 'No active algorithm visualizer loaded.');
         } else {
           nextStep();
@@ -213,7 +167,7 @@ export const InteractiveConsole: React.FC = () => {
 
       case 'prev':
       case 'back':
-        if (!selectedAlgo) {
+        if (!selectedAlgo || !pathname.startsWith('/visualize/')) {
           addConsoleLog('error', 'No active algorithm visualizer loaded.');
         } else {
           prevStep();
@@ -222,7 +176,7 @@ export const InteractiveConsole: React.FC = () => {
         break;
 
       case 'reset':
-        if (!selectedAlgo) {
+        if (!selectedAlgo || !pathname.startsWith('/visualize/')) {
           addConsoleLog('error', 'No active algorithm visualizer loaded.');
         } else {
           resetPlayback();
@@ -251,16 +205,14 @@ export const InteractiveConsole: React.FC = () => {
           break;
         }
         
-        let cleaned = args.join('').replace(/[\[\]]/g, '');
+        const cleaned = args.join(' ').replace(/^\[(.*)\]$/, '$1');
         const nums = cleaned
           .split(',')
-          .map(n => parseInt(n.trim(), 10))
-          .filter(n => !isNaN(n));
+          .map(n => /^\s*\d+\s*$/.test(n) ? Number(n) : NaN);
 
-        if (nums.length === 0) {
-          addConsoleLog('error', 'No valid numeric values parsed.');
+        if (!pathname.startsWith('/visualize/') || !setInputArray(nums)) {
+          addConsoleLog('error', 'This input is unavailable or invalid. Check Edit input for the lesson requirements.');
         } else {
-          setInputArray(nums);
           addConsoleLog('system', `Custom array updated: [${nums.join(', ')}]`);
         }
         break;
@@ -268,16 +220,16 @@ export const InteractiveConsole: React.FC = () => {
 
       case 'theme': {
         const option = args[0]?.toLowerCase();
-        const currentTheme = document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+        const theme = currentTheme();
 
         if (!option) {
-          addConsoleLog('system', `Current theme: ${currentTheme}`);
+          addConsoleLog('system', `Current theme: ${theme}`);
           break;
         }
 
         let target: 'dark' | 'light';
         if (option === 'toggle') {
-          target = currentTheme === 'dark' ? 'light' : 'dark';
+          target = theme === 'dark' ? 'light' : 'dark';
         } else if (option === 'dark' || option === 'light') {
           target = option;
         } else {
@@ -285,16 +237,7 @@ export const InteractiveConsole: React.FC = () => {
           break;
         }
 
-        if (target === 'dark') {
-          document.documentElement.classList.add('dark');
-          document.documentElement.classList.remove('light');
-        } else {
-          document.documentElement.classList.remove('dark');
-          document.documentElement.classList.add('light');
-        }
-        localStorage.setItem('theme', target);
-        window.dispatchEvent(new Event('theme-changed'));
-
+        setTheme(target);
         addConsoleLog('system', `Theme set to ${target}.`);
         break;
       }
@@ -306,7 +249,7 @@ export const InteractiveConsole: React.FC = () => {
       case 'exit':
       case 'close':
       case 'quit':
-        setConsoleOpen(false);
+        close();
         break;
 
       default:
@@ -317,6 +260,7 @@ export const InteractiveConsole: React.FC = () => {
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Enter') {
+      e.preventDefault();
       processCommand(inputVal);
       setInputVal('');
     } else if (e.key === 'ArrowUp') {
@@ -342,81 +286,29 @@ export const InteractiveConsole: React.FC = () => {
   };
 
   return (
-    <div className="fixed inset-y-0 right-0 w-full sm:w-[500px] md:w-[600px] bg-zinc-950/95 dark:bg-zinc-950/98 border-l border-zinc-800 text-zinc-300 font-mono text-xs z-50 flex flex-col shadow-2xl transition-transform duration-300 animate-slide-in">
-      {/* Header */}
-      <div className="px-4 py-3 border-b border-zinc-800 bg-zinc-900/60 flex items-center justify-between">
-        <div className="flex items-center gap-2 text-violet-400 font-semibold tracking-wide">
-          <Terminal size={16} className="animate-pulse" />
-          <span>Interactive Console</span>
+    <Modal title="Interactive console" className="console" close={close}>
+      <section className="terminal">
+        <header>
+          <Terminal size={20}/><h2 className="card__title">Interactive console</h2>
+          <button onClick={clearConsoleLogs} aria-label="Clear logs" title="Clear logs"><Trash2 size={17}/></button>
+          <button onClick={close} aria-label="Close console"><X size={19}/></button>
+        </header>
+        <div className="terminal-log" role="log">
+          {consoleLogs.map((log, index) => (
+            <div key={index} className={'log-' + log.type}>
+              {log.type === 'input' && '› '}{log.text}
+            </div>
+          ))}
+          <div ref={logsEndRef} />
         </div>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => clearConsoleLogs()}
-            className="p-1 rounded text-zinc-550 hover:bg-zinc-800 hover:text-white transition-colors"
-            title="Clear logs"
-          >
-            <Trash2 size={14} />
-          </button>
-          <button
-            onClick={() => setConsoleOpen(false)}
-            className="p-1 rounded text-zinc-550 hover:bg-zinc-800 hover:text-white transition-colors"
-            title="Close console"
-          >
-            <X size={14} />
-          </button>
+        <div className="terminal-entry">
+          <span>›</span>
+          <input data-initial-focus aria-label="Console command" type="text" value={inputVal}
+            autoComplete="off" spellCheck={false} onChange={e => setInputVal(e.target.value)}
+            onKeyDown={handleKeyDown} placeholder="Type help for commands" />
+          <CornerDownLeft size={16}/>
         </div>
-      </div>
-
-      {/* Output Console Logs */}
-      <div className="flex-1 p-4 overflow-y-auto space-y-1.5 scrollbar-thin select-text">
-        {consoleLogs.map((log, index) => {
-          if (log.type === 'input') {
-            return (
-              <div key={index} className="flex items-start gap-2">
-                <span className="text-emerald-500 font-bold select-none">algonerve $&gt;</span>
-                <span className="text-zinc-100 whitespace-pre-wrap">{log.text}</span>
-              </div>
-            );
-          } else if (log.type === 'system') {
-            return (
-              <div key={index} className="text-violet-400 font-medium whitespace-pre-wrap mt-2 first:mt-0">
-                {log.text}
-              </div>
-            );
-          } else if (log.type === 'error') {
-            return (
-              <div key={index} className="text-red-400 font-semibold whitespace-pre-wrap">
-                Error: {log.text}
-              </div>
-            );
-          } else {
-            return (
-              <div key={index} className="text-zinc-400 whitespace-pre-wrap leading-relaxed pl-4">
-                {log.text}
-              </div>
-            );
-          }
-        })}
-        <div ref={logsEndRef} />
-      </div>
-
-      {/* Input Field Prompt */}
-      <div className="p-3 border-t border-zinc-800 bg-zinc-900/40 flex items-center gap-2">
-        <span className="text-emerald-500 font-bold select-none">algonerve $&gt;</span>
-        <input
-          ref={inputRef}
-          type="text"
-          value={inputVal}
-          onChange={(e) => setInputVal(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder='Type commands here... (e.g. "help")'
-          className="flex-1 bg-transparent outline-none border-none text-zinc-100 placeholder-zinc-700 caret-emerald-500 w-full"
-        />
-        <div className="flex items-center gap-1 text-[10px] text-zinc-650 bg-zinc-900 border border-zinc-800 px-1.5 py-0.5 rounded select-none">
-          <span>Enter</span>
-          <CornerDownLeft size={10} />
-        </div>
-      </div>
-    </div>
+      </section>
+    </Modal>
   );
 };

@@ -5,7 +5,9 @@ export interface Step {
   action: string;
   description: string;
   codeLine: number;
-  payload: any;
+  payload: SortingPayload | GraphPayload | TreePayload | DPPayload |
+    BacktrackingPayload | RecursionPayload | DataStructurePayload |
+    { rows: Record<string, (string | number)[]>; focus?: Record<string, number[]> };
 }
 
 
@@ -45,6 +47,7 @@ export interface GraphData {
 }
 
 export interface GraphPayload {
+  checking?: [string, string];
   graph: GraphData;
   visited: string[];
   queue?: string[];
@@ -84,6 +87,7 @@ export interface TreePayload {
 // ─── Dynamic Programming ────────────────────────────────────────────────────
 
 export interface DPPayload {
+  weights?: number[][];
   table: number[][];
   rows?: string[];
   cols?: string[];
@@ -196,7 +200,7 @@ export const ALGORITHM_REGISTRY: AlgorithmMeta[] = [
     category: 'searching',
     timeComplexity: 'O(n)',
     spaceComplexity: 'O(1)',
-    description: 'Sequentially checks each element of the list until a match is found.',
+    description: 'Linear search checks one value at a time, starting on the left.',
     tags: ['array', 'search', 'sequential'],
     mode: 'interactive',
   },
@@ -206,7 +210,7 @@ export const ALGORITHM_REGISTRY: AlgorithmMeta[] = [
     category: 'searching',
     timeComplexity: 'O(log n)',
     spaceComplexity: 'O(1)',
-    description: 'Finds the position of a target value within a sorted array by dividing search interval in half.',
+    description: 'Binary search halves the search interval after each unsuccessful comparison.',
     tags: ['array', 'search', 'divide-and-conquer', 'sorted'],
     mode: 'interactive',
   },
@@ -268,7 +272,7 @@ export const ALGORITHM_REGISTRY: AlgorithmMeta[] = [
     category: 'sorting',
     timeComplexity: 'O(n²)',
     spaceComplexity: 'O(1)',
-    description: 'Repeatedly swaps adjacent elements that are in the wrong order.',
+    description: 'Bubble sort swaps neighboring values when they are in the wrong order.',
     tags: ['simple', 'in-place', 'stable'],
     mode: 'interactive',
   },

@@ -77,7 +77,7 @@ export function generateFibonacciDPSteps(n: number): Step[] {
     ));
   }
 
-  steps.push(createDPStep(stepId++, 'done', `Finished! The ${n}-th Fibonacci number is F(${n}) = ${table[0][n]}.`, 8, table, rows, cols, [0, n], undefined, table[0][n]));
+  steps.push(createDPStep(stepId, 'done', `Finished! The ${n}-th Fibonacci number is F(${n}) = ${table[0][n]}.`, 8, table, rows, cols, [0, n], undefined, table[0][n]));
   return steps;
 }
 
@@ -235,7 +235,7 @@ export function generateLCSSteps(s1: string, s2: string): Step[] {
   }
 
   steps.push(createDPStep(
-    stepId++,
+    stepId,
     'done',
     `LCS traversal complete! Longest Common Subsequence: "${backtrackStr}" (Length ${lcsLength}).`,
     14,
@@ -337,7 +337,7 @@ export function generateEditDistanceSteps(s1: string, s2: string): Step[] {
   }
 
   steps.push(createDPStep(
-    stepId++,
+    stepId,
     'done',
     `Edit Distance complete! Minimum operations to transform "${s1}" to "${s2}" is ${table[m][n]}.`,
     10,
@@ -461,7 +461,7 @@ export function generateKnapsackSteps(weights: number[] = [1, 2, 3], values: num
         stepId++,
         'backtrack-include',
         `Value changed from row above. Item ${i} was included. Capacity decreases: ${prevW} - ${weights[i - 1]} = ${backtrackW}. Move to [${i-1}, ${backtrackW}].`,
-        9,
+        10,
         table,
         rows,
         cols,
@@ -473,7 +473,7 @@ export function generateKnapsackSteps(weights: number[] = [1, 2, 3], values: num
         stepId++,
         'backtrack-exclude',
         `Value matches row above. Item ${i} was excluded. Move to [${i-1}, ${backtrackW}].`,
-        10,
+        11,
         table,
         rows,
         cols,
@@ -484,7 +484,7 @@ export function generateKnapsackSteps(weights: number[] = [1, 2, 3], values: num
   }
 
   steps.push(createDPStep(
-    stepId++,
+    stepId,
     'done',
     `Knapsack optimization complete! Max achievable value is ${table[n][W]}. Items selected: [${includedItems.map(x => `Item ${x}`).reverse().join(', ')}].`,
     12,
@@ -649,7 +649,7 @@ export function generateCoinChangeSteps(amount: number): Step[] {
   }
 
   steps.push(createDPStep(
-    stepId++,
+    stepId,
     'done',
     `Coin Change DP complete! Minimum coins needed for amount ${W} is ${table[n][W] === 99 ? 'impossible' : table[n][W]}. Coins selected: [${selectedCoins.join(', ')}].`,
     13,

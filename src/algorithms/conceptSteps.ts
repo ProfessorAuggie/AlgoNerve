@@ -10,7 +10,7 @@ import type {
 } from './types';
 
 // Helper to create basic step
-function createStep(id: number, action: string, description: string, codeLine: number, payload: any): Step {
+function createStep(id: number, action: string, description: string, codeLine: number, payload: Step['payload']): Step {
   return { id, action, description, codeLine, payload };
 }
 
@@ -136,7 +136,7 @@ export function generatePostfixEvalSteps(expr: string): Step[] {
   }
 
   const finalVal = stack.length > 0 ? stack[0] : 0;
-  steps.push(createStep(stepId++, 'done', `Evaluation complete. Final result is ${finalVal}.`, 7, {
+  steps.push(createStep(stepId, 'done', `Evaluation complete. Final result is ${finalVal}.`, 8, {
     type: 'stack',
     elements: [...stack],
     topIndex: stack.length > 0 ? 0 : undefined,
@@ -221,7 +221,7 @@ export function generatePrefixEvalSteps(expr: string): Step[] {
   }
 
   const finalVal = stack.length > 0 ? stack[0] : 0;
-  steps.push(createStep(stepId++, 'done', `Evaluation complete. Final result is ${finalVal}.`, 7, {
+  steps.push(createStep(stepId, 'done', `Evaluation complete. Final result is ${finalVal}.`, 8, {
     type: 'stack',
     elements: [...stack],
     topIndex: stack.length > 0 ? 0 : undefined,
@@ -244,7 +244,7 @@ export function generateDequeSteps(arr: number[]): Step[] {
     actionType: 'enqueue'
   } as DataStructurePayload));
 
-  const values = arr.length > 0 ? arr.slice(0, 3) : [10, 20, 30];
+  const values = arr.length > 0 ? arr : [10, 20, 30];
 
   // insertLast(val1)
   elements.push(values[0]);
@@ -303,7 +303,7 @@ export function generateDequeSteps(arr: number[]): Step[] {
     actionType: 'dequeue'
   } as DataStructurePayload));
 
-  steps.push(createStep(stepId++, 'done', 'Deque operations completed.', 5, {
+  steps.push(createStep(stepId, 'done', 'Deque operations completed.', 6, {
     type: 'queue',
     elements: [...elements],
     frontIndex: elements.length > 0 ? 0 : undefined,
@@ -318,27 +318,26 @@ export function generateDequeSteps(arr: number[]): Step[] {
 export function generateCircularQueueSteps(arr: number[]): Step[] {
   const steps: Step[] = [];
   let stepId = 0;
-  const elements: (number | null)[] = [null, null, null, null, null];
-  const size = 5;
+  const size = 3;
+  const elements: (number | null)[] = Array(size).fill(null);
   let front = 0;
   let rear = 0;
-  let count = 0;
 
   const getDSElements = () => elements.map(x => x === null ? 0 : x);
 
-  steps.push(createStep(stepId++, 'init', 'Initialize Circular Queue of capacity 5. front = 0, rear = 0.', 1, {
+  steps.push(createStep(stepId++, 'init', 'Start with three empty slots. Each new index wraps back to zero after slot 2.', 1, {
     type: 'queue',
     elements: getDSElements(),
     actionType: 'enqueue'
   } as DataStructurePayload));
 
-  const values = arr.length > 0 ? arr.slice(0, 4) : [10, 20, 30, 40];
+  const values = arr.length > 0 ? arr : [10, 20, 30, 40];
 
   // Enqueue 3 items
   for (let i = 0; i < 3; i++) {
     const val = values[i];
     elements[rear] = val;
-    steps.push(createStep(stepId++, 'enqueue', `Enqueue(${val}): Insert at rear index ${rear}.`, 2, {
+    steps.push(createStep(stepId++, 'enqueue', `Enqueue(${val}): Insert at rear index ${rear}.`, 4, {
       type: 'queue',
       elements: getDSElements(),
       frontIndex: front,
@@ -347,27 +346,25 @@ export function generateCircularQueueSteps(arr: number[]): Step[] {
       actionType: 'enqueue'
     } as DataStructurePayload));
     rear = (rear + 1) % size;
-    count++;
   }
 
   // Dequeue 1 item
   const valOut = elements[front];
   elements[front] = null;
-  steps.push(createStep(stepId++, 'dequeue', `Dequeue(): Remove element ${valOut} at front index ${front}.`, 3, {
+  steps.push(createStep(stepId++, 'dequeue', `Dequeue(): Remove element ${valOut} at front index ${front}.`, 8, {
     type: 'queue',
     elements: getDSElements(),
-    frontIndex: front,
+    frontIndex: (front + 1) % size,
     rearIndex: (rear - 1 + size) % size,
     activeIndex: front,
     actionType: 'dequeue'
   } as DataStructurePayload));
   front = (front + 1) % size;
-  count--;
 
   // Enqueue another to show wrap around
   const wrapVal = values[3] || 99;
   elements[rear] = wrapVal;
-  steps.push(createStep(stepId++, 'enqueue', `Enqueue(${wrapVal}): Insert at rear index ${rear} (wraps around).`, 2, {
+  steps.push(createStep(stepId++, 'enqueue', `Enqueue(${wrapVal}): Insert at rear index ${rear} (wraps around).`, 4, {
     type: 'queue',
     elements: getDSElements(),
     frontIndex: front,
@@ -376,9 +373,8 @@ export function generateCircularQueueSteps(arr: number[]): Step[] {
     actionType: 'enqueue'
   } as DataStructurePayload));
   rear = (rear + 1) % size;
-  count++;
 
-  steps.push(createStep(stepId++, 'done', `Circular Queue state. front = ${front}, rear = ${rear}.`, 4, {
+  steps.push(createStep(stepId, 'done', `The queue is full. The front is at index ${front} and the last item is at index ${(rear - 1 + size) % size}.`, 11, {
     type: 'queue',
     elements: getDSElements(),
     frontIndex: front,
@@ -401,14 +397,14 @@ export function generatePriorityQueueSteps(arr: number[]): Step[] {
     actionType: 'enqueue'
   } as DataStructurePayload));
 
-  const values = arr.length > 0 ? arr.slice(0, 4) : [20, 10, 40, 30];
+  const values = arr.length > 0 ? arr : [20, 10, 40, 30];
 
   for (let i = 0; i < values.length; i++) {
     const val = values[i];
     elements.push(val);
     // Sort descending
     elements.sort((a, b) => b - a);
-    const activeIdx = elements.indexOf(val);
+    const activeIdx = elements.lastIndexOf(val);
     steps.push(createStep(stepId++, 'enqueue', `Insert ${val} with priority. Queue maintains descending order.`, 2, {
       type: 'queue',
       elements: [...elements],
@@ -430,7 +426,7 @@ export function generatePriorityQueueSteps(arr: number[]): Step[] {
     actionType: 'dequeue'
   } as DataStructurePayload));
 
-  steps.push(createStep(stepId++, 'done', 'Priority Queue operations completed.', 4, {
+  steps.push(createStep(stepId, 'done', 'Priority Queue operations completed.', 4, {
     type: 'queue',
     elements: [...elements],
     frontIndex: elements.length > 0 ? 0 : undefined,
@@ -446,7 +442,7 @@ export function generateDoublyLinkedListSteps(arr: number[]): Step[] {
   const steps: Step[] = [];
   let stepId = 0;
 
-  const values = arr.length > 0 ? arr.slice(0, 3) : [10, 20, 30];
+  const values = arr.length > 0 ? arr : [10, 20, 30];
   interface DLLNode {
     id: string;
     value: number;
@@ -454,7 +450,7 @@ export function generateDoublyLinkedListSteps(arr: number[]): Step[] {
     prevId?: string | null;
   }
 
-  let nodes: DLLNode[] = [];
+  const nodes: DLLNode[] = [];
   let headId: string | null = null;
 
   const cloneNodes = () => nodes.map(n => ({ ...n }));
@@ -470,12 +466,12 @@ export function generateDoublyLinkedListSteps(arr: number[]): Step[] {
   // Insert elements
   for (let i = 0; i < values.length; i++) {
     const val = values[i];
-    const newId = `node_${val}`;
+    const newId = `node_${i}`;
     
     if (nodes.length === 0) {
       nodes.push({ id: newId, value: val, nextId: null, prevId: null });
       headId = newId;
-      steps.push(createStep(stepId++, 'insert', `Insert ${val} as head node.`, 2, {
+      steps.push(createStep(stepId++, 'insert', `Insert ${val} as head node.`, 5, {
         type: 'linked-list',
         elements: [val],
         nodes: cloneNodes(),
@@ -489,7 +485,7 @@ export function generateDoublyLinkedListSteps(arr: number[]): Step[] {
       prevNode.nextId = newId;
       nodes.push({ id: newId, value: val, nextId: null, prevId: prevNode.id });
 
-      steps.push(createStep(stepId++, 'insert', `Append ${val}: Link prev node ${prevNode.value} <-> new node ${val}.`, 2, {
+      steps.push(createStep(stepId++, 'insert', `Append ${val}: Link prev node ${prevNode.value} <-> new node ${val}.`, 4, {
         type: 'linked-list',
         elements: values.slice(0, i + 1),
         nodes: cloneNodes(),
@@ -505,7 +501,7 @@ export function generateDoublyLinkedListSteps(arr: number[]): Step[] {
   if (nodes.length >= 2) {
     // Start at tail
     const tailNode = nodes[nodes.length - 1];
-    steps.push(createStep(stepId++, 'traverse', `Reverse Traversal: Start at tail node ${tailNode.value}.`, 3, {
+    steps.push(createStep(stepId++, 'traverse', `Reverse Traversal: Start at tail node ${tailNode.value}.`, 7, {
       type: 'linked-list',
       elements: nodes.map(n => n.value),
       nodes: cloneNodes(),
@@ -516,7 +512,7 @@ export function generateDoublyLinkedListSteps(arr: number[]): Step[] {
 
     // step back
     const secondNode = nodes[nodes.length - 2];
-    steps.push(createStep(stepId++, 'traverse', `Traverse backward using prev pointer to node ${secondNode.value}.`, 3, {
+    steps.push(createStep(stepId++, 'traverse', `Traverse backward using prev pointer to node ${secondNode.value}.`, 8, {
       type: 'linked-list',
       elements: nodes.map(n => n.value),
       nodes: cloneNodes(),
@@ -526,7 +522,7 @@ export function generateDoublyLinkedListSteps(arr: number[]): Step[] {
     } as DataStructurePayload));
   }
 
-  steps.push(createStep(stepId++, 'done', 'Doubly Linked List operations completed.', 4, {
+  steps.push(createStep(stepId, 'done', 'Doubly Linked List operations completed.', 9, {
     type: 'linked-list',
     elements: nodes.map(n => n.value),
     nodes: cloneNodes(),
@@ -541,7 +537,7 @@ export function generateDoublyLinkedListSteps(arr: number[]): Step[] {
 export function generateCircularLinkedListSteps(arr: number[]): Step[] {
   const steps: Step[] = [];
   let stepId = 0;
-  const values = arr.length > 0 ? arr.slice(0, 3) : [10, 20, 30];
+  const values = arr.length > 0 ? arr : [10, 20, 30];
 
   interface NodeItem {
     id: string;
@@ -549,7 +545,7 @@ export function generateCircularLinkedListSteps(arr: number[]): Step[] {
     nextId: string | null;
   }
 
-  let nodes: NodeItem[] = [];
+  const nodes: NodeItem[] = [];
   let headId: string | null = null;
   const cloneNodes = () => nodes.map(n => ({ ...n }));
 
@@ -563,7 +559,7 @@ export function generateCircularLinkedListSteps(arr: number[]): Step[] {
 
   for (let i = 0; i < values.length; i++) {
     const val = values[i];
-    const newId = `node_${val}`;
+    const newId = `node_${i}`;
 
     if (nodes.length === 0) {
       nodes.push({ id: newId, value: val, nextId: newId }); // points to self
@@ -612,7 +608,7 @@ export function generateCircularLinkedListSteps(arr: number[]): Step[] {
         ? `Circular jump: tail next points back to Head node ${current.value}!`
         : `Traverse to next node: ${current.value}.`;
 
-      steps.push(createStep(stepId++, 'traverse', desc, 3, {
+      steps.push(createStep(stepId++, 'traverse', desc, 4, {
         type: 'linked-list',
         elements: nodes.map(n => n.value),
         nodes: cloneNodes(),
@@ -623,7 +619,7 @@ export function generateCircularLinkedListSteps(arr: number[]): Step[] {
     }
   }
 
-  steps.push(createStep(stepId++, 'done', 'Circular Linked List traversal completed.', 4, {
+  steps.push(createStep(stepId, 'done', 'Circular Linked List traversal completed.', 5, {
     type: 'linked-list',
     elements: nodes.map(n => n.value),
     nodes: cloneNodes(),
@@ -665,7 +661,7 @@ export function generateLCATreeSteps(treeValues: number[]): Step[] {
     visited: ['node_40', 'node_20']
   } as TreePayload));
 
-  steps.push(createStep(stepId++, 'found', `Since target nodes branch in opposite directions under 20, node 20 is their Lowest Common Ancestor.`, 6, {
+  steps.push(createStep(stepId, 'found', `Since target nodes branch in opposite directions under 20, node 20 is their Lowest Common Ancestor.`, 6, {
     root: cloneTree(root),
     current: 'node_20',
     visited: ['node_40', 'node_20'],
@@ -690,7 +686,7 @@ export function generateTreeDiameterSteps(treeValues: number[]): Step[] {
   } as TreePayload));
 
   // DFS 1
-  steps.push(createStep(stepId++, 'dfs1', 'Run DFS from root node 40. Visited right branch down to leaf 70.', 1, {
+  steps.push(createStep(stepId++, 'dfs1', 'Run DFS from root node 40. Visited right branch down to leaf 70.', 2, {
     root: cloneTree(root),
     current: 'node_70',
     visited: ['node_40', 'node_60', 'node_70']
@@ -704,14 +700,14 @@ export function generateTreeDiameterSteps(treeValues: number[]): Step[] {
   } as TreePayload));
 
   // DFS 2
-  steps.push(createStep(stepId++, 'dfs2', 'Run DFS from node 70 to find farthest node on opposite side.', 2, {
+  steps.push(createStep(stepId++, 'dfs2', 'Run DFS from node 70 to find farthest node on opposite side.', 4, {
     root: cloneTree(root),
     current: 'node_10',
     visited: ['node_70', 'node_60', 'node_40', 'node_20', 'node_10']
   } as TreePayload));
 
   // Highlight path
-  steps.push(createStep(stepId++, 'done', 'Farthest node found is 10. Longest path is 10 <-> 20 <-> 40 <-> 60 <-> 70. Diameter = 4 edges.', 2, {
+  steps.push(createStep(stepId, 'done', 'Farthest node found is 10. Longest path is 10 <-> 20 <-> 40 <-> 60 <-> 70. Diameter = 4 edges.', 6, {
     root: cloneTree(root),
     current: null,
     visited: ['node_70', 'node_60', 'node_40', 'node_20', 'node_10'],
@@ -747,7 +743,7 @@ export function generateTreeIsomorphismSteps(treeValues: number[]): Step[] {
     visited: ['node_40', 'node_20', 'node_60']
   } as TreePayload));
 
-  steps.push(createStep(stepId++, 'done', 'Subtree structural mappings match. Trees are isomorphic.', 5, {
+  steps.push(createStep(stepId, 'done', 'Subtree structural mappings match. Trees are isomorphic.', 4, {
     root: cloneTree(root),
     current: null,
     visited: ['node_40', 'node_20', 'node_60'],
@@ -774,21 +770,21 @@ export function generateTreeSerializeSteps(treeValues: number[]): Step[] {
 
   // Serializer traversal states
 
-  steps.push(createStep(stepId++, 'serialize', 'Serialize root: write 40.', 1, {
+  steps.push(createStep(stepId++, 'serialize', 'Serialize root: write 40.', 3, {
     root: cloneTree(root),
     current: 'node_40',
     visited: ['node_40'],
     result: [40]
   } as TreePayload));
 
-  steps.push(createStep(stepId++, 'serialize', 'Traverse left: write 20.', 1, {
+  steps.push(createStep(stepId++, 'serialize', 'Traverse left: write 20.', 3, {
     root: cloneTree(root),
     current: 'node_20',
     visited: ['node_40', 'node_20'],
     result: [40, 20]
   } as TreePayload));
 
-  steps.push(createStep(stepId++, 'serialize', 'Traverse left: write 10.', 1, {
+  steps.push(createStep(stepId++, 'serialize', 'Traverse left: write 10.', 3, {
     root: cloneTree(root),
     current: 'node_10',
     visited: ['node_40', 'node_20', 'node_10'],
@@ -796,7 +792,7 @@ export function generateTreeSerializeSteps(treeValues: number[]): Step[] {
   } as TreePayload));
 
   // Serialize completed representation showing null boundaries (#)
-  steps.push(createStep(stepId++, 'done', 'Serialization completed. Encoded sequence is: "40,20,10,#,#,#,60,#,#"', 1, {
+  steps.push(createStep(stepId, 'done', 'Serialization completed. Encoded sequence is: "40,20,10,#,#,#,60,#,#"', 3, {
     root: cloneTree(root),
     current: null,
     visited: ['node_40', 'node_20', 'node_10', 'node_60'],
@@ -830,13 +826,13 @@ export function generateSyntaxTreeSteps(): Step[] {
     visited: []
   } as TreePayload));
 
-  steps.push(createStep(stepId++, 'eval', 'Traverse left subtree. Leaf node value is 3.', 3, {
+  steps.push(createStep(stepId++, 'eval', 'Traverse left subtree. Leaf node value is 3.', 2, {
     root: cloneTree(nodeMul),
     current: 'ast_3',
     visited: ['ast_3']
   } as TreePayload));
 
-  steps.push(createStep(stepId++, 'eval', 'Traverse right sibling. Leaf node value is 5.', 3, {
+  steps.push(createStep(stepId++, 'eval', 'Traverse right sibling. Leaf node value is 5.', 2, {
     root: cloneTree(nodeMul),
     current: 'ast_5',
     visited: ['ast_3', 'ast_5']
@@ -852,7 +848,7 @@ export function generateSyntaxTreeSteps(): Step[] {
     result: [8]
   } as TreePayload));
 
-  steps.push(createStep(stepId++, 'eval', 'Traverse right sibling of root. Leaf node value is 2.', 3, {
+  steps.push(createStep(stepId++, 'eval', 'Traverse right sibling of root. Leaf node value is 2.', 2, {
     root: nodeAddResult,
     current: 'ast_2',
     visited: ['ast_3', 'ast_5', 'ast_add', 'ast_2'],
@@ -863,7 +859,7 @@ export function generateSyntaxTreeSteps(): Step[] {
   const finalTree = cloneTree(nodeMul);
   finalTree!.left!.value = 8;
   finalTree!.value = 16; // result of 8*2
-  steps.push(createStep(stepId++, 'done', 'Evaluate operator (*): 8 * 2 = 16. Final AST output is 16.', 5, {
+  steps.push(createStep(stepId, 'done', 'Evaluate operator (*): 8 * 2 = 16. Final AST output is 16.', 5, {
     root: finalTree,
     current: 'ast_mul',
     visited: ['ast_3', 'ast_5', 'ast_add', 'ast_2', 'ast_mul'],
@@ -914,7 +910,7 @@ export function generateRedBlackTreeSteps(treeValues: number[]): Step[] {
     } as TreePayload));
   }
 
-  steps.push(createStep(stepId++, 'done', 'Red-Black Tree insertions completed. Constraints satisfied.', 4, {
+  steps.push(createStep(stepId, 'done', 'Red-Black Tree insertions completed. Constraints satisfied.', 5, {
     root: cloneTree(rootNode),
     current: null,
     visited: []
@@ -924,13 +920,13 @@ export function generateRedBlackTreeSteps(treeValues: number[]): Step[] {
 }
 
 // ─── 14. B-Tree ──────────────────────────────────────────────────────────
-export function generateBTreeSteps(_treeValues: number[]): Step[] {
+export function generateBTreeSteps(): Step[] {
   const steps: Step[] = [];
   let stepId = 0;
 
   // Since B-Trees have nodes with multiple values, we can model a multi-key node balance split using standard TreeNode fields
-  const bNodeRoot: TreeNode = { id: 'b_node_root', value: 20, balance: 20, left: null, right: null }; // Represent keys via value/balance
-  steps.push(createStep(stepId++, 'init', 'B-Tree insertion: start by placing keys into root node. (Root maximum keys: 3)', 1, {
+  const bNodeRoot: TreeNode = { id: 'b_node_root', value: 20, left: null, right: null }; // Represent keys via value/balance
+  steps.push(createStep(stepId++, 'init', 'Start with key 20 in an order-three B-tree. Each node holds up to two keys.', 1, {
     root: cloneTree(bNodeRoot),
     current: null,
     visited: []
@@ -951,20 +947,20 @@ export function generateBTreeSteps(_treeValues: number[]): Step[] {
     visited: ['b_node_root']
   } as TreePayload));
 
-  // Node is split when full (Insert 30, split occurs)
+  // An order-three node splits when it receives a third key.
   const splitRoot: TreeNode = { id: 'b_node_new_root', value: 20, left: null, right: null };
   const leftChild: TreeNode = { id: 'b_node_left', value: 10, parent: 'b_node_new_root', left: null, right: null };
   const rightChild: TreeNode = { id: 'b_node_right', value: 30, parent: 'b_node_new_root', left: null, right: null };
   splitRoot.left = leftChild;
   splitRoot.right = rightChild;
 
-  steps.push(createStep(stepId++, 'split', 'Insert key 30. Keys exceed size threshold. Split node: promote middle element 20 as parent.', 3, {
+  steps.push(createStep(stepId++, 'split', 'Insert key 30. Keys exceed size threshold. Split node: promote middle element 20 as parent.', 4, {
     root: cloneTree(splitRoot),
     current: 'b_node_new_root',
     visited: ['b_node_new_root']
   } as TreePayload));
 
-  steps.push(createStep(stepId++, 'done', 'B-Tree insertion completed.', 4, {
+  steps.push(createStep(stepId, 'done', 'B-Tree insertion completed.', 6, {
     root: cloneTree(splitRoot),
     current: null,
     visited: []
@@ -984,7 +980,7 @@ export function generateAdjacencyMatrixSteps(graphData: GraphData): Step[] {
   // Matrix Table initialized to 0
   const matrix: number[][] = Array(v).fill(null).map(() => Array(v).fill(0));
 
-  steps.push(createStep(stepId++, 'init', 'Initialize empty Adjacency Matrix filled with 0s.', 1, {
+  steps.push(createStep(stepId++, 'init', 'Initialize empty Adjacency Matrix filled with 0s.', 3, {
     table: matrix.map(row => [...row]),
     rows: nodeIds,
     cols: nodeIds,
@@ -1000,7 +996,7 @@ export function generateAdjacencyMatrixSteps(graphData: GraphData): Step[] {
 
     if (uIdx !== -1 && vIdx !== -1) {
       matrix[uIdx][vIdx] = w;
-      steps.push(createStep(stepId++, 'addEdge', `Add edge: ${edge.source} -> ${edge.target} with weight ${w}.`, 4, {
+      steps.push(createStep(stepId++, 'addEdge', `Add edge: ${edge.source} -> ${edge.target} with weight ${w}.`, 5, {
         table: matrix.map(row => [...row]),
         rows: nodeIds,
         cols: nodeIds,
@@ -1009,7 +1005,7 @@ export function generateAdjacencyMatrixSteps(graphData: GraphData): Step[] {
 
       if (!graphData.directed) {
         matrix[vIdx][uIdx] = w;
-        steps.push(createStep(stepId++, 'addEdge', `Add back edge: ${edge.target} -> ${edge.source} with weight ${w} (undirected).`, 5, {
+        steps.push(createStep(stepId++, 'addEdge', `Add back edge: ${edge.target} -> ${edge.source} with weight ${w} (undirected).`, 6, {
           table: matrix.map(row => [...row]),
           rows: nodeIds,
           cols: nodeIds,
@@ -1019,7 +1015,7 @@ export function generateAdjacencyMatrixSteps(graphData: GraphData): Step[] {
     }
   }
 
-  steps.push(createStep(stepId++, 'done', 'Adjacency Matrix construction completed.', 6, {
+  steps.push(createStep(stepId, 'done', 'Adjacency Matrix construction completed.', 7, {
     table: matrix.map(row => [...row]),
     rows: nodeIds,
     cols: nodeIds,
@@ -1039,56 +1035,39 @@ export function generateAdjacencyListSteps(graphData: GraphData): Step[] {
 
   // Initialize adjacency list as flat rows representing lists
   const table: number[][] = Array(v).fill(null).map(() => []);
-  const listDetails: string[] = Array(v).fill('Empty list');
+  const weights: number[][] = Array.from({ length: v }, () => [])
 
-  const getRowsLabel = () => nodeIds.map((id, idx) => `${id} -> ${listDetails[idx]}`);
-
-  steps.push(createStep(stepId++, 'init', 'Initialize empty Adjacency List array of size V.', 1, {
-    table: table.map(row => [...row]),
-    rows: getRowsLabel(),
-    cols: ['Neighbors']
-  } as DPPayload));
-
-  // Add connections
-  for (let i = 0; i < graphData.edges.length; i++) {
-    const edge = graphData.edges[i];
-    const uIdx = nodeIds.indexOf(edge.source);
-    const vIdx = nodeIds.indexOf(edge.target);
-    const w = edge.weight !== undefined ? edge.weight : 1;
-
-    if (uIdx !== -1 && vIdx !== -1) {
-      table[uIdx].push(vIdx);
-      listDetails[uIdx] = table[uIdx].map(idx => `${nodeIds[idx]}(w:${w})`).join(' -> ');
-
-      steps.push(createStep(stepId++, 'addEdge', `Append neighbor: add (${edge.target}, weight:${w}) to list ${edge.source}.`, 4, {
-        table: table.map(row => [...row]),
-        rows: getRowsLabel(),
-        cols: ['Neighbors'],
-        activeCell: [uIdx, 0]
-      } as DPPayload));
-
-      if (!graphData.directed) {
-        table[vIdx].push(uIdx);
-        listDetails[vIdx] = table[vIdx].map(idx => `${nodeIds[idx]}(w:${w})`).join(' -> ');
-
-        steps.push(createStep(stepId++, 'addEdge', `Append back neighbor: add (${edge.source}, weight:${w}) to list ${edge.target} (undirected).`, 4, {
-          table: table.map(row => [...row]),
-          rows: getRowsLabel(),
-          cols: ['Neighbors'],
-          activeCell: [vIdx, 0]
-        } as DPPayload));
-      }
-    }
+  function record(action: string, description: string, codeLine: number, row?: number) {
+    const rows = nodeIds.map((id, i) => {
+      const neighbors = table[i].map((n, j) => `${nodeIds[n]}(${weights[i][j]})`)
+      return `${id} → ${neighbors.join(', ') || '∅'}`
+    })
+    steps.push(createStep(stepId++, action, description, codeLine, {
+      table: table.map(list => [...list]),
+      weights: weights.map(list => [...list]),
+      rows,
+      cols: ['Neighbors'],
+      activeCell: row === undefined ? undefined : [row, table[row].length - 1],
+      result: action === 'done' ? graphData.edges.length : undefined,
+    }))
   }
 
-  steps.push(createStep(stepId++, 'done', 'Adjacency List construction completed.', 5, {
-    table: table.map(row => [...row]),
-    rows: getRowsLabel(),
-    cols: ['Neighbors'],
-    result: graphData.edges.length
-  } as DPPayload));
-
-  return steps;
+  record('init', 'Give each vertex an empty list of neighbors.', 3)
+  function append(i: number, j: number, weight: number, reverse: boolean) {
+    table[i].push(j)
+    weights[i].push(weight)
+    const reason = reverse ? 'The edge works both ways. ' : ''
+    record('addEdge', `${reason}Append ${nodeIds[j]} with weight ${weight} to the list for ${nodeIds[i]}.`, reverse ? 6 : 5, i)
+  }
+  for (const edge of graphData.edges) {
+    const i = nodeIds.indexOf(edge.source)
+    const j = nodeIds.indexOf(edge.target)
+    if (i === -1 || j === -1) continue
+    append(i, j, edge.weight ?? 1, false)
+    if (!graphData.directed) append(j, i, edge.weight ?? 1, true)
+  }
+  record('done', 'Every list now holds the neighbors of its vertex and the cost of each edge.', 7)
+  return steps
 }
 
 // ─── 17. Topological Sort ────────────────────────────────────────────────
@@ -1149,10 +1128,9 @@ export function generateTopologicalSortSteps(graphData: GraphData): Step[] {
     } as GraphPayload));
 
     // Reduce neighbor indegrees
-    const neighbors: string[] = [];
     for (const e of edges) {
       if (e.source === curr) {
-        neighbors.push(e.target);
+
         indegree[e.target]--;
         
         steps.push(createStep(stepId++, 'reduce-indegree', `Reduce in-degree of neighbor ${e.target} to ${indegree[e.target]}.`, 5, {
@@ -1160,16 +1138,18 @@ export function generateTopologicalSortSteps(graphData: GraphData): Step[] {
           visited: [...visited],
           queue: [...queue],
           current: curr,
+          checking: [curr, e.target],
           distances: { ...indegree }
         } as GraphPayload));
 
         if (indegree[e.target] === 0) {
           queue.push(e.target);
-          steps.push(createStep(stepId++, 'queue-neighbor', `In-degree of ${e.target} reached 0. Push it to queue.`, 5, {
+          steps.push(createStep(stepId++, 'queue-neighbor', `In-degree of ${e.target} reached 0. Push it to queue.`, 6, {
             graph,
             visited: [...visited],
             queue: [...queue],
             current: curr,
+            checking: [curr, e.target],
             distances: { ...indegree }
           } as GraphPayload));
         }
@@ -1177,12 +1157,14 @@ export function generateTopologicalSortSteps(graphData: GraphData): Step[] {
     }
   }
 
-  steps.push(createStep(stepId++, 'done', `Topological sorting complete. Linear order is: ${result.join(' -> ')}`, 6, {
+  const description = result.length === nodes.length
+    ? `All prerequisites are satisfied in this order: ${result.join(' → ')}.`
+    : 'No vertex left has zero incoming edges. The graph contains a cycle, so no topological order exists.'
+  steps.push(createStep(stepId, 'done', description, result.length === nodes.length ? 8 : 7, {
     graph,
     visited: [...visited],
     queue: [...queue],
     distances: { ...indegree },
-    path: [...result]
   } as GraphPayload));
 
   return steps;
@@ -1193,14 +1175,14 @@ export function generateFenwickTreeSteps(arr: number[]): Step[] {
   const steps: Step[] = [];
   let stepId = 0;
 
-  const array = arr.length > 0 ? arr.slice(0, 5) : [3, 2, -1, 6, 5];
+  const array = arr.length > 0 ? arr : [3, 2, -1, 6, 5];
   const n = array.length;
   
   // BIT is 1-indexed, size n + 1
   const tree = Array(n + 1).fill(0);
 
-  steps.push(createStep(stepId++, 'init', `Initialize Fenwick Tree (Binary Indexed Tree) for array [${array.join(', ')}].`, 1, {
-    array: [0, ...tree], // display indices
+  steps.push(createStep(stepId++, 'init', `Build a Fenwick tree for [${array.join(', ')}]. Leave index 0 unused.`, 1, {
+    array: [...tree], // display indices
     comparing: [],
     swapping: []
   } as SortingPayload));
@@ -1210,8 +1192,8 @@ export function generateFenwickTreeSteps(arr: number[]): Step[] {
     const val = array[i - 1];
     let idx = i;
     
-    steps.push(createStep(stepId++, 'update-start', `Update element at index ${i} with value ${val}.`, 1, {
-      array: [0, ...tree],
+    steps.push(createStep(stepId++, 'update-start', `Update element at index ${i} with value ${val}.`, 3, {
+      array: [...tree],
       comparing: [idx]
     } as SortingPayload));
 
@@ -1219,8 +1201,8 @@ export function generateFenwickTreeSteps(arr: number[]): Step[] {
       tree[idx] += val;
       const prevIdx = idx;
       
-      steps.push(createStep(stepId++, 'update', `Add ${val} to tree[${idx}] = ${tree[idx]}. Jump to next dependent index: idx += (idx & -idx) = ${idx + (idx & -idx)}.`, 1, {
-        array: [0, ...tree],
+      steps.push(createStep(stepId++, 'update', `Add ${val} to tree[${idx}] = ${tree[idx]}. Jump to next dependent index: idx += (idx & -idx) = ${idx + (idx & -idx)}.`, 5, {
+        array: [...tree],
         swapping: [prevIdx]
       } as SortingPayload));
 
@@ -1228,9 +1210,9 @@ export function generateFenwickTreeSteps(arr: number[]): Step[] {
     }
   }
 
-  steps.push(createStep(stepId++, 'done', `Fenwick Tree construction completed. BIT array is [${tree.join(', ')}].`, 1, {
-    array: [0, ...tree],
-    sorted: Array.from({ length: n + 1 }, (_, i) => i)
+  steps.push(createStep(stepId, 'done', `Fenwick Tree construction completed. BIT array is [${tree.join(', ')}].`, 7, {
+    array: [...tree],
+    sorted: Array.from({ length: n }, (_, i) => i + 1)
   } as SortingPayload));
 
   return steps;

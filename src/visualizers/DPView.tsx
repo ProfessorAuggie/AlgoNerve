@@ -1,116 +1,65 @@
-import type { Step, DPPayload } from '../algorithms/types';
+import type { DPPayload, Step } from '../algorithms/types'
+import { Canvas, Move, Row } from './Pieces'
 
-interface DPViewProps {
-  step: Step;
-}
-
-export const DPView: React.FC<DPViewProps> = ({ step }) => {
-  const payload = step.payload as DPPayload;
-  if (!payload || !payload.table) return null;
-
-
-  const { table, rows = [], cols = [], activeCell, dependsOn = [], result } = payload;
-
-  const isDependency = (r: number, c: number) => {
-    return dependsOn.some(([depR, depC]) => depR === r && depC === c);
-  };
-
-  const isActive = (r: number, c: number) => {
-    return activeCell && activeCell[0] === r && activeCell[1] === c;
-  };
-
+export function DPView({ step, id }: { step: Step, id: string }) {
+  const { table, rows, cols, activeCell, dependsOn = [], result, weights } =
+    step.payload as DPPayload
+  const graph = id.startsWith('adjacency-')
+  const list = id === 'adjacency-list'
+  const single = table.length === 1
+  const knapsack = id === 'knapsack-dp'
+  const label = (i: number) => {
+    if (list) return rows?.[i]?.split(' ')[0] ?? i
+    if (knapsack && rows?.[i]) return rows[i].replace(/^Item \d+ \(w=(\d+), v=(\d+)\)$/, 'w=$1 v=$2')
+    return rows?.[i] ?? i
+  }
+  const columns = Math.max(1, ...table.map(row => row.length))
+  const gutter = single ? 0 : knapsack ? 126 : 48
+  const pitch = Math.min(list ? 112 : 74, (598 - gutter) / columns)
+  const height = Math.min(66, 292 / table.length)
+  const viewWidth = Math.max(400, columns * pitch + gutter + 22)
+  const viewHeight = single ? 240 : 400
+  const left = (viewWidth + gutter - columns * pitch) / 2
+  const top = (viewHeight - height * table.length) / 2
   return (
-    <div className="w-full h-full flex flex-col items-center justify-between p-4 bg-white/80 dark:bg-zinc-900/40 rounded-xl border border-zinc-200 dark:border-zinc-800/80 backdrop-blur-sm transition-colors duration-300">
-      <div className="flex-1 w-full flex items-center justify-center overflow-auto p-4 min-h-[220px] sm:min-h-[300px]">
-        <table className="border-collapse font-mono text-sm max-w-full">
-          <thead>
-            <tr>
-              {/* Top-left corner spacer */}
-              <th className="p-3 border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-950/60 text-zinc-500 font-bold transition-colors">
-                DP
-              </th>
-              {cols.map((col, idx) => (
-                <th
-                  key={`col-header-${idx}`}
-                  className="p-3 border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 font-semibold text-center min-w-[50px] transition-colors"
-                >
-                  {col}
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {table.map((rowArr, rIdx) => (
-              <tr key={`row-${rIdx}`}>
-                {/* Row Header */}
-                <td className="p-3 border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 font-semibold text-center transition-colors">
-                  {rows[rIdx] || rIdx}
-                </td>
-                
-                {/* Data Cells */}
-                {rowArr.map((val, cIdx) => {
-                  const active = isActive(rIdx, cIdx);
-                  const dep = isDependency(rIdx, cIdx);
-                  const hasValue = val !== -1;
-
-                  let cellClass = 'text-zinc-400 dark:text-zinc-500';
-                  let bgClass = 'bg-zinc-100/20 dark:bg-zinc-950/20';
-                  let borderClass = 'border-zinc-200 dark:border-zinc-800';
-
-                  if (active) {
-                    cellClass = 'text-white font-bold scale-105';
-                    bgClass = 'bg-violet-600 dark:bg-violet-600/90 glow-indigo ring-2 ring-violet-400 ring-offset-2 ring-offset-zinc-50 dark:ring-offset-zinc-950';
-                    borderClass = 'border-violet-400';
-                  } else if (dep) {
-                    cellClass = 'text-amber-800 dark:text-amber-300 font-semibold';
-                    bgClass = 'bg-amber-100 dark:bg-amber-955/40 border-amber-600/80';
-                    borderClass = 'border-amber-500';
-                  } else if (hasValue) {
-                    cellClass = 'text-emerald-700 dark:text-emerald-400 font-medium';
-                    bgClass = 'bg-emerald-100/30 dark:bg-emerald-950/10';
-                  }
-
-                  return (
-                    <td
-                      key={`cell-${rIdx}-${cIdx}`}
-                      className={`p-3 border text-center transition-all duration-205 ${cellClass} ${bgClass} ${borderClass}`}
-                    >
-                      {hasValue ? val : '-'}
-                    </td>
-                  );
-                })}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Result Indicator badge if DP is complete */}
-      {result !== undefined && (
-        <div className="w-full flex items-center justify-center gap-2 mt-4 px-4 py-2 bg-emerald-100/40 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 rounded-lg text-emerald-700 dark:text-emerald-400 font-mono text-sm font-semibold transition-colors">
-          Result: {result}
-        </div>
-      )}
-
-      {/* Legend */}
-      <div className="w-full flex flex-wrap items-center justify-center gap-6 mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-800/60 text-xs font-medium text-zinc-600 dark:text-zinc-300">
-        <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded bg-violet-600 ring-2 ring-violet-400" />
-          <span>Active Cell</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded bg-amber-100 dark:bg-amber-950/60 border border-amber-500" />
-          <span>Dependency (Read)</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded bg-emerald-100 dark:bg-emerald-950/20 border border-emerald-500/30 dark:border-emerald-900" />
-          <span>Calculated</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded bg-zinc-100/20 dark:bg-zinc-950/20 border border-zinc-200 dark:border-zinc-800" />
-          <span>Uncomputed</span>
-        </div>
-      </div>
-    </div>
-  );
-};
+    <Canvas title={step.description} width={viewWidth} height={viewHeight}>
+      <g transform={`translate(${left},${top})`}>
+        {!list && cols?.map((name, j) => (
+          <text key={j} x={(j + .5) * pitch} y={-17} fill={activeCell?.[1] === j ? 'var(--coral-deep)' : 'currentColor'}
+            fontSize={Math.min(20, pitch * 1.5 / name.length)}>{name}</text>
+        ))}
+        {table.map((row, i) => (
+          <g key={i}>
+            {!single && <text x={-14} y={(i + .5) * height} dy=".35em" fontSize={knapsack ? 18 : 20}
+              textAnchor="end" fill={activeCell?.[0] === i ? 'var(--coral-deep)' : 'currentColor'}>{label(i)}</text>}
+            {!row.length && <text x={pitch / 2} y={(i + .5) * height} dy=".35em" fill="var(--ink-3)">∅</text>}
+            {row.map((value, j) => {
+              const active = activeCell?.[0] === i && activeCell?.[1] === j
+              const dep = dependsOn.some(([r, c]) => r === i && c === j)
+              const pending = !list && value === -1
+              const text = list ? label(value) + (weights ? ` (${weights[i][j]})` : '') :
+                pending ? '–' : Number.isFinite(value) ? String(value) : '∞'
+              const raised = active ? 7 : 3
+              const w = pitch - 6
+              const h = height - 8
+              return (
+                <Move key={j} x={j * pitch + 3} y={i * height + 6 - raised} tone={active ? 'hot' : dep ? 'filled' : pending ? 'dim' : ''}>
+                  <rect width={w} height={h + raised} fill="var(--shade)" rx={5} className="outline" />
+                  <rect width={w} height={h} fill="var(--face)" rx={5} className="outline" />
+                  <text x={w / 2} y={h / 2} dy=".35em" fill="var(--letter)"
+                    fontSize={Math.min(h * .7, 23, w * 1.38 / text.length)}>{text}</text>
+                </Move>
+              )
+            })}
+          </g>
+        ))}
+      </g>
+      {result != null && <Row name={graph ? 'Edges' : 'Result'} y={viewHeight - 26} width={viewWidth} values={[result]} />}
+      {result == null && dependsOn.length > 0 && <g transform={`translate(${viewWidth / 2},${viewHeight - 26})`}>
+        <rect x={-143} y={-8} width={16} height={16} rx={3} fill="var(--ink)" />
+        <text x={10} dy=".35em" className="caption">Values used to compute this cell</text>
+      </g>}
+      {list && <text x={viewWidth / 2} y={30} className="caption">Neighbors and edge weights</text>}
+    </Canvas>
+  )
+}

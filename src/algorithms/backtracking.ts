@@ -1,176 +1,64 @@
 import type { Step, BacktrackingPayload } from './types';
 
-function createBacktrackingStep(
-  id: number,
-  action: string,
-  description: string,
-  codeLine: number,
-  grid: number[][],
-  row?: number,
-  col?: number,
-  solutionsCount?: number,
-  currentQueens?: Array<[number, number]>
-): Step {
-  return {
-    id,
-    action,
-    description,
-    codeLine,
-    payload: {
-      grid: grid.map(r => [...r]),
-      row,
-      col,
-      solutionsCount,
-      currentQueens: currentQueens ? [...currentQueens] : undefined,
-    } as BacktrackingPayload,
-  };
-}
-
-// ─── N-Queens Backtracking ──────────────────────────────────────────────────
+// Enumerate every solution. On larger boards the first search is shown in
+// detail, then only complete boards are copied into the playback timeline.
 export function generateNQueensSteps(n: number): Step[] {
-  const steps: Step[] = [];
-  let stepId = 0;
+  const steps: Step[] = []
+  const grid = Array.from({ length: n }, () => Array<number>(n).fill(0))
+  const queens: Array<[number, number]> = []
+  let solutionsCount = 0
+  const detailed = () => n < 6 || solutionsCount === 0
 
-  // Initialize empty chessboard grid (N x N)
-  const grid: number[][] = Array.from({ length: n }, () => Array(n).fill(0));
-  const currentQueens: Array<[number, number]> = [];
-  let solutionsCount = 0;
-
-  steps.push(createBacktrackingStep(
-    stepId++,
-    'init',
-    `Initialize empty ${n}x${n} chessboard. We must place ${n} non-attacking queens.`,
-    1,
-    grid,
-    undefined,
-    undefined,
-    solutionsCount,
-    currentQueens
-  ));
-
-  function isSafe(r: number, c: number): boolean {
-    // Check row/column conflicts
-    for (const [qr, qc] of currentQueens) {
-      if (qr === r || qc === c) return false;
-      // Check diagonal conflicts
-      if (Math.abs(qr - r) === Math.abs(qc - c)) return false;
+  function record(action: string, description: string, codeLine: number, row?: number, col?: number) {
+    const payload: BacktrackingPayload = {
+      grid: grid.map(cells => cells.slice()),
+      currentQueens: queens.slice(),
+      solutionsCount, row, col,
     }
-    return true;
+    steps.push({ id: steps.length, action, description, codeLine, payload })
   }
 
-  function solve(col: number): boolean {
+  function solve(col: number): void {
     if (col >= n) {
-      solutionsCount++;
-      steps.push(createBacktrackingStep(
-        stepId++,
-        'solution-found',
-        `Solution #${solutionsCount} found! All ${n} queens placed successfully.`,
-        2,
-        grid,
-        undefined,
-        col,
-        solutionsCount,
-        currentQueens
-      ));
-      return true;
+      solutionsCount++
+      const explanation = n >= 6 && solutionsCount === 1
+        ? 'The search keeps backtracking. From here, playback skips intermediate attempts and shows every remaining solution.'
+        : 'Each row and column has one queen, and no two queens share a diagonal.'
+      record('solution-found', `Solution #${solutionsCount}. ${explanation}`, 2)
+      return
     }
 
-    steps.push(createBacktrackingStep(
-      stepId++,
-      'process-col',
-      `Examine column ${col} to find a safe row placement.`,
-      3,
-      grid,
-      undefined,
-      col,
-      solutionsCount,
-      currentQueens
-    ));
-
-    let solvedAny = false;
+    if (detailed()) record('process-col', `Look for a safe row in column ${col}.`, 3, undefined, col)
     for (let row = 0; row < n; row++) {
-      grid[row][col] = 2; // Indicate active checking cell
-      steps.push(createBacktrackingStep(
-        stepId++,
-        'check-placement',
-        `Test placing queen at [Row ${row}, Col ${col}]. Checking conflicts...`,
-        4,
-        grid,
-        row,
-        col,
-        solutionsCount,
-        currentQueens
-      ));
-
-      if (isSafe(row, col)) {
-        grid[row][col] = 1; // Place Queen
-        currentQueens.push([row, col]);
-        steps.push(createBacktrackingStep(
-          stepId++,
-          'place-queen',
-          `Position [Row ${row}, Col ${col}] is safe. Place queen and proceed to column ${col + 1}.`,
-          5,
-          grid,
-          row,
-          col,
-          solutionsCount,
-          currentQueens
-        ));
-
-        // Recurse to next column
-        const res = solve(col + 1);
-        if (res) {
-          solvedAny = true;
-        }
-
-        // Backtrack
-        grid[row][col] = 0;
-        currentQueens.pop();
-        steps.push(createBacktrackingStep(
-          stepId++,
-          'backtrack',
-          `Backtracking: remove queen from [Row ${row}, Col ${col}] to search other placements.`,
-          7,
-          grid,
-          row,
-          col,
-          solutionsCount,
-          currentQueens
-        ));
-      } else {
-        grid[row][col] = 0; // Clear temporary check state
-        steps.push(createBacktrackingStep(
-          stepId++,
-          'conflict',
-          `Conflict detected at [Row ${row}, Col ${col}]. Skip.`,
-          6,
-          grid,
-          row,
-          col,
-          solutionsCount,
-          currentQueens
-        ));
+      if (detailed()) {
+        grid[row][col] = 2
+        record('check-placement', `Test row ${row}, column ${col} for a conflict.`, 4, row, col)
+        grid[row][col] = 0
       }
-    }
+      // Each earlier column contains exactly one queen.
+      const conflict = queens.find(([r, c]) => row === r || Math.abs(row - r) === col - c)
+      if (conflict) {
+        if (detailed()) {
+          const direction = row === conflict[0] ? 'row' : 'diagonal'
+          record('conflict', `The queen at [${conflict.join(', ')}] attacks this square along the same ${direction}. Skip it.`, 4, row, col)
+        }
+        continue
+      }
 
-    return solvedAny;
+      grid[row][col] = 1
+      queens.push([row, col])
+      if (detailed()) record('place-queen', `Place a queen at [${row}, ${col}]. The square is safe.`, 5, row, col)
+      solve(col + 1)
+      grid[row][col] = 0
+      queens.pop()
+      if (detailed()) record('backtrack', `Remove the queen at [${row}, ${col}] to try another placement.`, 7, row, col)
+    }
   }
 
-  solve(0);
-
-  steps.push(createBacktrackingStep(
-    stepId++,
-    'done',
-    `N-Queens search complete! Found total of ${solutionsCount} solutions.`,
-    9,
-    grid,
-    undefined,
-    undefined,
-    solutionsCount,
-    currentQueens
-  ));
-
-  return steps;
+  record('init', `Place ${n} queens on a ${n} × ${n} board so no two attack each other.`, 1)
+  solve(0)
+  record('done', `The search found ${solutionsCount} solutions. Backtracking removed every queen and restored the empty board.`, 9)
+  return steps
 }
 
 // ─── Sudoku Solver ──────────────────────────────────────────────────────────

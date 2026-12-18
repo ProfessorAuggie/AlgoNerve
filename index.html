@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
 
 <head>
   <meta charset="UTF-8" />
@@ -9,28 +9,28 @@
   <!-- Primary SEO Metadata -->
   <title>AlgoNerve</title>
   <meta name="description"
-    content="An interactive algorithm visualizer animating recursion stacks, dynamic programming tables, sorting operations, and graph traversals in real-time." />
+    content="Explore 212 illustrated lessons with step-by-step explanations, custom inputs, practice questions and challenges." />
   <meta name="keywords"
     content="algorithm visualizer, dynamic programming, sorting visualizer, graph traversal, CS curriculum, LeetCode roadmap, recursion, data structures" />
   <meta name="author" content="Vaibhav Kushwaha" />
   <meta name="robots" content="index, follow" />
-  <link rel="canonical" href="/" />
+  <link rel="preload" href="/src/fonts/inter-latin-BwkfbSeq.woff2" as="font" type="font/woff2" crossorigin />
 
   <!-- Open Graph / Facebook -->
   <meta property="og:type" content="website" />
-  <meta property="og:url" content="/" />
+  <meta property="og:url" content="https://algonerve.vercel.app/" />
   <meta property="og:title" content="AlgoNerve | Interactive Algorithm Visualizer" />
   <meta property="og:description"
-    content="A premium educational visualizer animating execution steps, variables, call stacks, dynamic programming grids, and graphs in real-time." />
+    content="Explore 212 illustrated lessons with step-by-step explanations, custom inputs, practice questions and challenges." />
   <meta property="og:image" content="/favicon.svg" />
   <meta property="og:site_name" content="AlgoNerve" />
 
   <!-- Twitter Card -->
   <meta name="twitter:card" content="summary" />
-  <meta name="twitter:url" content="/" />
+  <meta name="twitter:url" content="https://algonerve.vercel.app/" />
   <meta name="twitter:title" content="AlgoNerve | Interactive Algorithm Visualizer" />
   <meta name="twitter:description"
-    content="A premium educational visualizer animating execution steps, variables, call stacks, dynamic programming grids, and graphs in real-time." />
+    content="Explore 212 illustrated lessons with step-by-step explanations, custom inputs, practice questions and challenges." />
   <meta name="twitter:image" content="/favicon.svg" />
 
   <!-- Blocking theme script: prevents flash of wrong theme before React loads -->
@@ -39,12 +39,8 @@
       try {
         var saved = localStorage.getItem('theme');
         var prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        var theme = saved || (prefersDark ? 'dark' : 'light');
-        document.documentElement.classList.toggle('dark', theme === 'dark');
-        document.documentElement.classList.toggle('light', theme === 'light');
-      } catch (e) {
-        document.documentElement.classList.add('dark');
-      }
+        document.documentElement.dataset.theme = saved || (prefersDark ? 'dark' : 'light');
+      } catch { /* Storage is optional. */ }
     })();
   </script>
 </head>

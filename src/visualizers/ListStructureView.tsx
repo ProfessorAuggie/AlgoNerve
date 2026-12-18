@@ -1,294 +1,121 @@
-import React from 'react';
-import type { Step, DataStructurePayload } from '../algorithms/types';
+import type { DataStructurePayload, Step } from '../algorithms/types'
+import { useAlgorithmStore } from '../store/algorithmStore'
+import { Block, Canvas, LabelBox, Move, Row } from './Pieces'
 
-interface ListStructureViewProps {
-  step: Step;
+export function Stack({ items, current, label, result }: {
+  items: { key: string, value: string | number }[], current?: number, label: string, result?: string
+}) {
+  const height = Math.min(61, 318 / Math.max(1, items.length))
+  const width = label === 'Call stack' ? 230 : 146
+  const count = items.length
+  const x = 320 - width / 2
+  const base = Math.max(245, 200 + count * height / 2)
+  const top = base - height * (count - .5) - 6
+  return (
+    <>
+      <g transform={`translate(${x - 20},${base + 17})`}>
+        <Block width={width + 48} height={13} depth={55} slope={.07} />
+      </g>
+      {items.map(({ key, value }, i) => (
+        <Move key={key} x={x} y={base - i * height} tone={i === current ? 'hot' : ''}>
+          <Block width={width} height={height - 2} depth={32} slope={.07} value={value} fontSize={23} />
+          <text x={-58} y={-height / 2 - 8} fontSize={17} dy=".35em">{i}</text>
+        </Move>
+      ))}
+      {count > 0 ? <Move x={x + width + 11} y={top - 6}>
+        <path d="M42 0H0" className="pointer" />
+        <text x="53" dy=".35em" className="caption" textAnchor="start">{label}</text>
+      </Move> :
+        <LabelBox x={310} y={190} tone={result ? 'hot' : ''} text={result ?? 'Empty stack'} />}
+    </>
+  )
 }
 
-export const ListStructureView: React.FC<ListStructureViewProps> = ({ step }) => {
-  const payload = step.payload as DataStructurePayload;
-  if (!payload) return null;
-
-  const {
-    type,
-    elements = [],
-    nodes = [],
-    topIndex,
-    frontIndex,
-    rearIndex,
-    activeIndex,
-    activeNodeId,
-    actionNodeId,
-    actionType,
-    headId,
-  } = payload;
-
-  const renderStack = () => {
-    // Render stack vertically (bottom of stack is index 0, top of stack is elements.length - 1)
-    const reversedElements = [...elements].reverse();
-    return (
-      <div className="flex flex-col items-center justify-center w-full min-h-[220px] sm:min-h-[300px] py-6">
-        <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mb-4 uppercase tracking-wider">
-          Stack (LIFO - Last In First Out)
-        </div>
-        
-        {/* Stack Container representation */}
-        <div className="relative w-48 border-b-4 border-x-4 border-zinc-400 dark:border-zinc-700 bg-zinc-100/50 dark:bg-zinc-950/20 rounded-b-2xl p-4 flex flex-col justify-end gap-2.5 min-h-[220px]">
-          {elements.length === 0 ? (
-            <div className="absolute inset-0 flex items-center justify-center text-xs font-mono text-zinc-400 dark:text-zinc-600 animate-pulse">
-              Empty Stack
-            </div>
-          ) : (
-            reversedElements.map((val, idx) => {
-              const originalIndex = elements.length - 1 - idx;
-              const isTop = originalIndex === topIndex;
-              const isActive = originalIndex === activeIndex;
-
-              let cardBg = 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800';
-              let glow = '';
-
-              if (isActive) {
-                if (actionType === 'pop') {
-                  cardBg = 'bg-rose-500 border-rose-400 text-white';
-                  glow = 'shadow-[0_0_12px_rgba(244,63,94,0.4)]';
-                } else if (actionType === 'peek') {
-                  cardBg = 'bg-amber-500 border-amber-400 text-white';
-                  glow = 'shadow-[0_0_12px_rgba(245,158,11,0.4)]';
-                } else {
-                  cardBg = 'bg-violet-600 border-violet-500 text-white';
-                  glow = 'shadow-[0_0_12px_rgba(124,58,237,0.4)]';
-                }
-              }
-
-              return (
-                <div
-                  key={originalIndex}
-                  className={`w-full py-3 rounded-xl border text-center font-bold text-sm relative transition-all duration-300 ${cardBg} ${glow} flex items-center justify-center`}
-                >
-                  <span className={isActive ? 'text-white' : 'text-zinc-800 dark:text-zinc-200'}>
-                    {val}
-                  </span>
-                  
-                  {/* index label */}
-                  <span className={`absolute left-3 text-[9px] font-mono font-normal ${isActive ? 'text-white/80' : 'text-zinc-400'}`}>
-                    [{originalIndex}]
-                  </span>
-
-                  {/* Top Pointer */}
-                  {isTop && (
-                    <span className="absolute -right-16 flex items-center gap-1.5 animate-bounce">
-                      <span className="text-zinc-800 dark:text-zinc-200 text-xs font-bold font-mono">← Top</span>
-                    </span>
-                  )}
-                </div>
-              );
-            })
-          )}
-        </div>
-      </div>
-    );
-  };
-
-  const renderQueue = () => {
-    // Render queue horizontally
-    return (
-      <div className="flex flex-col items-center justify-center w-full min-h-[220px] sm:min-h-[300px] py-6 px-4">
-        <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mb-6 uppercase tracking-wider">
-          Queue (FIFO - First In First Out)
-        </div>
-
-        <div className="w-full max-w-2xl flex items-center gap-2 border-y-2 border-zinc-200 dark:border-zinc-800 bg-zinc-100/10 dark:bg-zinc-950/10 py-6 px-4 rounded-xl min-h-[140px] relative overflow-x-auto">
-          {elements.length === 0 ? (
-            <div className="absolute inset-0 flex items-center justify-center text-xs font-mono text-zinc-400 dark:text-zinc-600 animate-pulse">
-              Empty Queue
-            </div>
-          ) : (
-            elements.map((val, idx) => {
-              const isFront = idx === frontIndex;
-              const isRear = idx === rearIndex;
-              const isActive = idx === activeIndex;
-
-              let cardBg = 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800';
-              let glow = '';
-
-              if (isActive) {
-                if (actionType === 'dequeue') {
-                  cardBg = 'bg-rose-500 border-rose-400 text-white';
-                  glow = 'shadow-[0_0_12px_rgba(244,63,94,0.4)]';
-                } else {
-                  cardBg = 'bg-violet-600 border-violet-500 text-white';
-                  glow = 'shadow-[0_0_12px_rgba(124,58,237,0.4)]';
-                }
-              }
-
-              return (
-                <div key={idx} className="flex flex-col items-center relative shrink-0">
-                  {/* Element Block */}
-                  <div
-                    className={`w-20 h-16 rounded-xl border text-center font-bold text-base transition-all duration-300 ${cardBg} ${glow} flex flex-col items-center justify-center`}
-                  >
-                    <span className={isActive ? 'text-white' : 'text-zinc-800 dark:text-zinc-200'}>
-                      {val}
-                    </span>
-                    <span className={`text-[8px] font-mono font-normal mt-0.5 ${isActive ? 'text-white/70' : 'text-zinc-400'}`}>
-                      idx: {idx}
-                    </span>
-                  </div>
-
-                  {/* Front/Rear pointers */}
-                  <div className="absolute top-18 flex flex-col items-center gap-0.5">
-                    {isFront && (
-                      <span className="text-[9px] font-mono font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900 px-1.5 py-0.5 rounded shadow-sm">
-                        ▲ Front
-                      </span>
-                    )}
-                    {isRear && (
-                      <span className="text-[9px] font-mono font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-900 px-1.5 py-0.5 rounded shadow-sm mt-1">
-                        ▲ Rear
-                      </span>
-                    )}
-                  </div>
-                </div>
-              );
-            })
-          )}
-        </div>
-      </div>
-    );
-  };
-
-  const renderLinkedList = () => {
-    const isDoubly = nodes.some(n => n.hasOwnProperty('prevId') || n.prevId !== undefined);
-    const isCircular = nodes.length > 0 && nodes[nodes.length - 1].nextId === headId;
-    const listTitle = isDoubly ? 'Doubly Linked List' : isCircular ? 'Circular Linked List' : 'Singly Linked List';
-
-    return (
-      <div className="flex flex-col items-center justify-center w-full min-h-[220px] sm:min-h-[300px] py-6 px-4 overflow-x-auto">
-        <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400 mb-6 uppercase tracking-wider shrink-0">
-          {listTitle}
-        </div>
-
-        <div className="flex items-center gap-1 min-h-[140px] px-4 w-full justify-start md:justify-center overflow-x-auto py-4">
-          {/* Head Indicator */}
-          <div className="flex flex-col items-center justify-center mr-3 shrink-0">
-            <span className="text-xs font-mono font-extrabold text-violet-600 dark:text-violet-400 mb-1">Head</span>
-            <div className="w-8 h-8 rounded-full bg-violet-100 dark:bg-violet-950 border border-violet-300 dark:border-violet-850 flex items-center justify-center text-violet-700 dark:text-violet-300 font-extrabold text-sm">
-              H
-            </div>
-            {/* arrow right */}
-            <span className="text-zinc-400 mt-1">↓</span>
-          </div>
-
-          {nodes.length === 0 ? (
-            <div className="text-xs font-mono text-zinc-400 dark:text-zinc-600 animate-pulse">
-              Null (List is empty)
-            </div>
-          ) : (
-            nodes.map((node, idx) => {
-              const isActive = node.id === activeNodeId;
-              const isAction = node.id === actionNodeId;
-
-              let cardBg = 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800';
-              let glow = '';
-
-              if (isActive) {
-                if (actionType === 'delete') {
-                  cardBg = 'bg-rose-500 border-rose-400 text-white';
-                  glow = 'shadow-[0_0_12px_rgba(244,63,94,0.4)]';
-                } else if (actionType === 'insert') {
-                  cardBg = 'bg-emerald-500 border-emerald-400 text-white';
-                  glow = 'shadow-[0_0_12px_rgba(16,185,129,0.4)]';
-                } else {
-                  cardBg = 'bg-amber-500 border-amber-400 text-white';
-                  glow = 'shadow-[0_0_12px_rgba(245,158,11,0.4)]';
-                }
-              } else if (isAction) {
-                cardBg = 'bg-violet-600/10 border-violet-500 text-violet-600 dark:text-violet-400';
-                glow = 'shadow-[0_0_10px_rgba(124,58,237,0.2)] border-dashed border-2 animate-pulse';
-              }
-
-              return (
-                <React.Fragment key={node.id}>
-                  {/* Linked List Node */}
-                  <div className="flex flex-col items-center shrink-0">
-                    <div
-                      className={`flex rounded-xl border overflow-hidden transition-all duration-300 ${cardBg} ${glow} shadow-sm`}
-                    >
-                      {/* Value Compartment */}
-                      <div className="px-4 py-3 flex flex-col items-center justify-center min-w-[50px] border-r border-zinc-200 dark:border-zinc-800">
-                        <span className={`font-bold text-sm ${isActive ? 'text-white' : 'text-zinc-800 dark:text-zinc-200'}`}>
-                          {node.value}
-                        </span>
-                        <span className={`text-[7px] font-mono mt-0.5 ${isActive ? 'text-white/70' : 'text-zinc-400'}`}>
-                          val
-                        </span>
-                      </div>
-
-                      {/* Pointer Compartment */}
-                      <div className="px-2.5 py-3 flex flex-col items-center justify-center bg-zinc-50/50 dark:bg-zinc-950/40 text-[9px] font-mono min-w-[36px]">
-                        <span className={isActive ? 'text-white' : 'text-violet-600 dark:text-violet-450 font-bold'}>
-                          {node.nextId ? '•' : 'Ø'}
-                        </span>
-                        <span className={`text-[7px] ${isActive ? 'text-white/70' : 'text-zinc-400'}`}>
-                          next
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Active Node Highlighter Flag */}
-                    {isActive && (
-                      <span className="text-[8px] font-mono font-bold uppercase tracking-wider bg-zinc-800 text-white dark:bg-white dark:text-zinc-900 border border-zinc-700 px-1 py-0.5 rounded shadow mt-1.5 animate-pulse shrink-0">
-                        {actionType || 'Active'}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* SVG / Connector Arrow to next node */}
-                  {idx < nodes.length - 1 ? (
-                    <div className="w-10 flex items-center justify-center shrink-0">
-                      <svg className="w-full h-6 text-zinc-400 dark:text-zinc-700" fill="none" stroke="currentColor" strokeWidth="2.5" viewBox="0 0 40 24">
-                        {isDoubly ? (
-                          <path d="M8 12h24M14 6l-6 6 6 6M26 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
-                        ) : (
-                          <path d="M0 12h32M24 6l8 6-8 6" strokeLinecap="round" strokeLinejoin="round" />
-                        )}
-                      </svg>
-                    </div>
-                  ) : (
-                    <div className="w-12 flex items-center justify-center text-xs font-mono font-extrabold text-zinc-450 dark:text-zinc-550 shrink-0 select-none">
-                      → {isCircular ? 'Head' : 'Null'}
-                    </div>
-                  )}
-                </React.Fragment>
-              );
-            })
-          )}
-        </div>
-      </div>
-    );
-  };
-
+function Queue({ data, circular }: { data: DataStructurePayload, circular: boolean }) {
+  const { elements, frontIndex, rearIndex, activeIndex } = data
+  // Leave enough space for both projected ends of the base at full capacity.
+  const gap = Math.min(circular ? 130 : 94, 576 / (elements.length + .8))
+  const width = gap * .8
+  const depth = width * .5
+  const y = (x: number) => 229 - (x - 310) * .21
+  const start = 310 - gap * elements.length / 2
   return (
-    <div className="w-full h-full flex flex-col items-center justify-between p-4 bg-white/80 dark:bg-zinc-900/40 rounded-xl border border-zinc-200 dark:border-zinc-800/80 backdrop-blur-sm transition-colors duration-300">
-      {type === 'stack' && renderStack()}
-      {type === 'queue' && renderQueue()}
-      {type === 'linked-list' && renderLinkedList()}
+    <>
+      <g transform={`translate(${start + 6},${y(start + 6) + 21})`}>
+        <Block width={gap * elements.length + depth} depth={depth + 12} height={13} slope={.21} />
+      </g>
+      {elements.map((value, i) => {
+        const x = start + (i + .5) * gap - depth / 2
+        const front = i === frontIndex
+        const rear = i === rearIndex
+        const role = front && rear ? 'Front / Rear' : front ? 'Front' : rear ? 'Rear' : ''
+        return (
+          <Move x={x} y={y(x)} key={i} tone={i === activeIndex ? 'hot' : circular && !value ? 'dim' : ''}>
+            <Block width={width} depth={depth} height={68} value={circular && !value ? '∅' : value} slope={.21} />
+            <text x={width / 2} y={43 - width * .1} fontSize={18}>{i}</text>
+            {role && <text className="caption" y={-width * .37 - 82} x={depth * .4}>{role}</text>}
+          </Move>
+        )
+      }).reverse()}
+      {circular && <path className="pointer" d="M514 195 C605 355 215 402 145 318" />}
+    </>
+  )
+}
 
-      {/* Action panel legend summary */}
-      <div className="w-full flex flex-wrap items-center justify-center gap-6 mt-4 pt-4 border-t border-zinc-200 dark:border-zinc-800/60 text-xs font-medium text-zinc-600 dark:text-zinc-300">
-        <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded bg-violet-600 border border-violet-500" />
-          <span>Insert/Push/Enqueue</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded bg-amber-500 border border-amber-400" />
-          <span>Compare/Peek/Traverse</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <div className="w-3 h-3 rounded bg-rose-500 border border-rose-400" />
-          <span>Delete/Pop/Dequeue</span>
-        </div>
-      </div>
-    </div>
-  );
-};
+function Chain({ data }: { data: DataStructurePayload }) {
+  const { nodes = [], activeNodeId, actionNodeId, headId } = data
+  const cols = Math.min(5, nodes.length)
+  const pitch = 105
+  const rows = Math.ceil(nodes.length / cols)
+  const coords = nodes.map((node, i) => {
+    const row = Math.floor(i / cols)
+    const column = row % 2 ? cols - 1 - i % cols : i % cols
+    return { ...node, x: 310 + pitch * (column - (cols - 1) / 2), y: 190 + (row - (rows - 1) / 2) * 115 }
+  })
+  return (
+    <>
+      {coords.map(node => {
+        const next = coords.find(n => n.id === node.nextId)
+        if (!next) return null
+        const { x, y } = node
+        if (next.id === headId) {
+          const end = next.x - 44
+          const path = rows === 1 ?
+            `M${x+43} ${y} C${x+175} ${y+163} ${end-130} ${y+163} ${end} ${y}` :
+            `M${x} ${y+39} V${y+63} H34 V${next.y} H${end}`
+          return <path className="pointer" key={node.id} d={path} />
+        }
+        const dx = Math.sign(next.x - x)
+        const dy = Math.sign(next.y - y)
+        return <path key={node.id} className="pointer" markerStart={next.prevId === node.id ? 'var(--tip)' : undefined}
+          d={`M${x + dx * 40} ${y + dy * 37} L${next.x - dx * 40} ${next.y - dy * 37}`} />
+      })}
+      {coords.map(({ id, x, y, value }) => (
+        <Move key={id} x={x - 14} y={y + 31} tone={id === activeNodeId ? 'hot' : id === actionNodeId ? 'tinted' : ''}>
+          <Block width={50} height={49} depth={21} value={value} />
+          {id === headId && <text x={15} y={-83} className="caption">Head</text>}
+        </Move>
+      ))}
+    </>
+  )
+}
+
+export function ListStructureView({ step, id }: { step: Step, id: string }) {
+  const data = step.payload as DataStructurePayload
+  const { elements, type, activeIndex } = data
+  const input = useAlgorithmStore(state => state.inputArray)
+  const expression = useAlgorithmStore(state => state.dpString1)
+  const empty = elements.length === 0
+  const operands = id === 'postfix-eval' || id === 'prefix-eval'
+  return (
+    <Canvas title={step.description}>
+      {type === 'stack' ? (
+        <Stack label="Top" current={activeIndex}
+          items={elements.map((value, i) => ({ value, key: String(i) }))} />
+      ) : empty ? (
+        <LabelBox x={310} y={205} text={type === 'queue' ? 'Empty queue' : 'Head → ∅'} />
+      ) : type === 'queue' ? <Queue data={data} circular={id === 'circular-queue'} /> : <Chain data={data} />}
+      {empty && step.action === 'init' && <Row name="Input" values={operands ? [expression] : input} y={104} />}
+    </Canvas>
+  )
+}

@@ -1,0 +1,68 @@
+:root {--topbar-h: 64px}
+html:has(dialog[open], .is-menu-open) {overflow:hidden}
+body {margin:0}
+.route-content {display:contents}
+.defs {position:absolute;top:0;left:0;width:0;height:0}
+.brand__name mark {margin-inline-start:2px}
+.brand__mark {background:#292a2e}
+:root[data-theme=dark] .brand__mark {outline:1px solid #fff3}
+.menu-close {display:none}
+button:disabled {cursor:default}
+select, textarea {font:inherit;color:inherit}
+.overlay {
+  width:min(94vw,490px); padding:0; max-height:90dvh; color:var(--ink);
+  border:none; background:none; outline:none; border-radius:var(--r-card);
+  box-shadow:var(--shadow-pop); margin:auto; overscroll-behavior:contain;
+}
+.overlay::backdrop {background:var(--veil);backdrop-filter:blur(5px)}
+.overlay.lookup {width:min(94vw,740px);margin:clamp(12px,9dvh,72px) auto auto}
+.lookup .finder__panel {max-height:min(664px,82dvh)}
+.lookup .finder__row:hover {background:var(--hover)}
+.finder__empty {padding:12px}
+@media(min-width:1260px) {
+  .app:not(.is-home) {min-height:670px;height:100dvh}
+  .app:not(.is-home) .nav {margin-inline-start:clamp(18px,18vw - 200px,165px)}
+}
+@media(max-width:1259.98px) {
+  .menu-close {display:grid; place-items:center; width:32px; height:36px}
+}
+@media(max-width:899.98px) {
+  .guide-link {display:none}
+  .app.is-studying .workspace {padding-bottom:24px}
+}
+@media(max-width:639.98px) {
+  :root {--topbar-h:56px}
+}
+.defs {--art-outline:var(--ink)}
+.study__head h1 {white-space:nowrap}
+.exercise .system-view__stage {z-index:2}
+@media (max-width: 380px) {
+  .study__head:has(.progress-reset) .study__resume {display:none}
+}
+@media (max-width: 350px) {
+  .study__head .study__resume {width:36px;padding:0}
+  .study__head .study__resume span {display:none}
+}
+.overlay.console {width:min(94vw, 700px)}
+.terminal {background:var(--code-bg);color:var(--code-fg);border:1px solid var(--line-strong);border-radius:14px}
+.terminal header, .terminal-entry {display:flex;align-items:center;gap:12px;padding:12px 18px}
+.terminal header {background:var(--paper-raised);color:var(--ink);border-radius:13px 13px 0 0}
+.terminal h2 {flex:1}
+.terminal button {width:32px;height:32px;display:grid;place-items:center;border-radius:8px}
+.terminal button:hover {background:var(--hover)}
+.terminal-log {padding:18px;font:13px/1.7 var(--font-mono);height:min(50dvh,440px);overflow:auto;white-space:pre-wrap;overflow-wrap:anywhere}
+.log-system {color:var(--code-type)}
+.log-input, .terminal-entry span {color:var(--code-str)}
+.log-error {color:var(--code-kw)}
+.terminal-entry {border-top:1px solid #ffffff35;font:16px var(--font-mono)}
+.terminal input {border:none;background:none;flex:1;min-width:0;padding:4px;outline:none}
+.terminal input::placeholder {color:var(--code-dim)}
+.documentation .card {padding:clamp(16px,3vw,28px);margin-bottom:16px}
+.documentation h2 {display:flex;gap:10px;align-items:center;letter-spacing:-.03em;font-size:21px;margin:0 0 14px}
+.documentation .card p {margin-bottom:14px;color:var(--ink-2);line-height:1.65;max-width:78ch}
+.documentation p a {font-weight:650;text-decoration:underline;text-decoration-color:var(--coral);text-underline-offset:4px}
+.documentation dl>div {display:grid;grid-template-columns:minmax(180px,1fr) 2fr;padding:11px 0;border-top:1px solid var(--line)}
+.documentation dd {margin:0;color:var(--ink-2)}
+.documentation code {font:600 13px var(--font-mono)}
+@media(max-width:640px){.documentation dl>div{grid-template-columns:1fr;gap:7px}}
+.loading {margin:auto;grid-column:2/-1;color:var(--ink-2)}

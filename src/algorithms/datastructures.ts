@@ -33,7 +33,7 @@ export function generateStackSteps(arr: number[]): Step[] {
   );
 
   // 2. Push elements
-  const valuesToPush = arr.length > 0 ? arr.slice(0, 4) : [10, 20, 30, 40];
+  const valuesToPush = arr.length > 0 ? arr : [10, 20, 30, 40];
   
   for (let i = 0; i < valuesToPush.length; i++) {
     const val = valuesToPush[i];
@@ -91,7 +91,7 @@ export function generateStackSteps(arr: number[]): Step[] {
   }
 
   steps.push(
-    createDSStep(stepId++, 'done', 'Stack operations complete!', 6, {
+    createDSStep(stepId, 'done', 'Stack operations complete!', 6, {
       type: 'stack',
       elements: [...elements],
       topIndex: elements.length > 0 ? elements.length - 1 : undefined,
@@ -118,7 +118,7 @@ export function generateQueueSteps(arr: number[]): Step[] {
   );
 
   // 2. Enqueue elements
-  const valuesToEnqueue = arr.length > 0 ? arr.slice(0, 4) : [10, 20, 30, 40];
+  const valuesToEnqueue = arr.length > 0 ? arr : [10, 20, 30, 40];
   for (let i = 0; i < valuesToEnqueue.length; i++) {
     const val = valuesToEnqueue[i];
     elements.push(val);
@@ -151,7 +151,7 @@ export function generateQueueSteps(arr: number[]): Step[] {
   }
 
   steps.push(
-    createDSStep(stepId++, 'done', 'Queue operations complete!', 5, {
+    createDSStep(stepId, 'done', 'Queue operations complete!', 5, {
       type: 'queue',
       elements: [...elements],
       frontIndex: elements.length > 0 ? 0 : undefined,
@@ -169,7 +169,7 @@ export function generateLinkedListSteps(arr: number[]): Step[] {
   let stepId = 0;
 
   // Let's model nodes. Node: { id, value, nextId }
-  const values = arr.length > 0 ? arr.slice(0, 4) : [10, 20, 30];
+  const values = arr.length > 0 ? arr : [10, 20, 30];
   interface NodeItem {
     id: string;
     value: number;
@@ -196,7 +196,7 @@ export function generateLinkedListSteps(arr: number[]): Step[] {
   // 2. Insert nodes sequentially
   for (let i = 0; i < values.length; i++) {
     const val = values[i];
-    const newId = `node_${val}`;
+    const newId = `node_${i}`;
     
     if (nodes.length === 0) {
       // First node (head)
@@ -217,7 +217,7 @@ export function generateLinkedListSteps(arr: number[]): Step[] {
       );
     } else {
       // Append node: Traverse to the end first to find tail node
-      const currentListElements = values.slice(0, i + 1);
+      const currentListElements = values.slice(0, i);
       
       // Step: Start traversal from head
       let currentId = headId;
@@ -261,7 +261,7 @@ export function generateLinkedListSteps(arr: number[]): Step[] {
       steps.push(
         createDSStep(stepId++, 'insert', `Set tail node ${tailNode.value}.next to point to new node ${val}.`, 4, {
           type: 'linked-list',
-          elements: currentListElements,
+          elements: values.slice(0, i + 1),
           nodes: cloneNodes(),
           headId,
           activeNodeId: newId,
@@ -307,13 +307,13 @@ export function generateLinkedListSteps(arr: number[]): Step[] {
   // 4. Deletion demo (delete second node if list has >= 3 nodes)
   if (nodes.length >= 3) {
     const nodeToDeleteVal = values[1];
-    const nodeToDeleteId = `node_${nodeToDeleteVal}`;
+    const nodeToDeleteId = nodes[1].id;
     const firstNode = nodes[0];
     const secondNode = nodes[1];
     const thirdNode = nodes[2];
 
     steps.push(
-      createDSStep(stepId++, 'delete-start', `Find and delete node containing value ${nodeToDeleteVal}. Start scanning from Head.`, 6, {
+      createDSStep(stepId++, 'delete-start', `Delete the second node (value ${nodeToDeleteVal}). Start at the head.`, 6, {
         type: 'linked-list',
         elements: values,
         nodes: cloneNodes(),
@@ -344,7 +344,7 @@ export function generateLinkedListSteps(arr: number[]): Step[] {
     steps.push(
       createDSStep(stepId++, 'delete', `Node ${nodeToDeleteVal} deleted. Memory deallocated.`, 8, {
         type: 'linked-list',
-        elements: values.filter(v => v !== nodeToDeleteVal),
+        elements: nodes.map(n => n.value),
         nodes: cloneNodes(),
         headId,
         activeNodeId: firstNode.id,
@@ -354,7 +354,7 @@ export function generateLinkedListSteps(arr: number[]): Step[] {
   }
 
   steps.push(
-    createDSStep(stepId++, 'done', 'Linked list operations complete!', 9, {
+    createDSStep(stepId, 'done', 'Linked list operations complete!', 9, {
       type: 'linked-list',
       elements: nodes.map(n => n.value),
       nodes: cloneNodes(),

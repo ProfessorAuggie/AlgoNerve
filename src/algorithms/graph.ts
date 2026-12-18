@@ -13,7 +13,8 @@ function createGraphStep(
   distances?: Record<string, number>,
   previous?: Record<string, string | null>,
   path?: string[],
-  mstEdges?: GraphEdge[]
+  mstEdges?: GraphEdge[],
+  checking?: [string, string]
 ): Step {
   return {
     id,
@@ -22,6 +23,7 @@ function createGraphStep(
     codeLine,
     payload: {
       graph,
+      checking,
       visited: [...visited],
       queue: queue ? [...queue] : undefined,
       stack: stack ? [...stack] : undefined,
@@ -69,19 +71,19 @@ export function generateBFSSteps(graph: GraphData, startNode: string): Step[] {
     const neighbors = getNeighbors(graph, current);
     for (const neighborInfo of neighbors) {
       const neighbor = neighborInfo.node;
-      steps.push(createGraphStep(stepId++, 'check-neighbor', `Check neighbor node ${neighbor}.`, 5, graph, visited, queue, undefined, current));
+      steps.push(createGraphStep(stepId++, 'check-neighbor', `Check neighbor node ${neighbor}.`, 5, graph, visited, queue, undefined, current, undefined, undefined, undefined, undefined, [current, neighbor]));
       
       if (!visited.includes(neighbor)) {
         visited.push(neighbor);
         queue.push(neighbor);
-        steps.push(createGraphStep(stepId++, 'enqueue-neighbor', `Neighbor ${neighbor} is unvisited. Visit it and enqueue.`, 6, graph, visited, queue, undefined, current));
+        steps.push(createGraphStep(stepId++, 'enqueue-neighbor', `Neighbor ${neighbor} is unvisited. Visit it and enqueue.`, 6, graph, visited, queue, undefined, current, undefined, undefined, undefined, undefined, [current, neighbor]));
       } else {
-        steps.push(createGraphStep(stepId++, 'already-visited', `Neighbor ${neighbor} is already visited. Skip.`, 7, graph, visited, queue, undefined, current));
+        steps.push(createGraphStep(stepId++, 'already-visited', `Neighbor ${neighbor} is already visited. Skip.`, 7, graph, visited, queue, undefined, current, undefined, undefined, undefined, undefined, [current, neighbor]));
       }
     }
   }
 
-  steps.push(createGraphStep(stepId++, 'done', 'BFS complete! All reachable nodes have been traversed.', 9, graph, visited, queue));
+  steps.push(createGraphStep(stepId, 'done', 'BFS complete! All reachable nodes have been traversed.', 9, graph, visited, queue));
   return steps;
 }
 
@@ -110,11 +112,11 @@ export function generateDFSSteps(graph: GraphData, startNode: string): Step[] {
       // Reverse neighbors to push in correct alphabetical order
       for (const neighborInfo of neighbors.reverse()) {
         const neighbor = neighborInfo.node;
-        steps.push(createGraphStep(stepId++, 'check-neighbor', `Check neighbor ${neighbor} of node ${current}.`, 6, graph, visited, undefined, stack, current));
+        steps.push(createGraphStep(stepId++, 'check-neighbor', `Check neighbor ${neighbor} of node ${current}.`, 6, graph, visited, undefined, stack, current, undefined, undefined, undefined, undefined, [current, neighbor]));
         
         if (!visited.includes(neighbor)) {
           stack.push(neighbor);
-          steps.push(createGraphStep(stepId++, 'push-neighbor', `Neighbor ${neighbor} is unvisited. Push it onto stack.`, 7, graph, visited, undefined, stack, current));
+          steps.push(createGraphStep(stepId++, 'push-neighbor', `Neighbor ${neighbor} is unvisited. Push it onto stack.`, 7, graph, visited, undefined, stack, current, undefined, undefined, undefined, undefined, [current, neighbor]));
         }
       }
     } else {
@@ -122,7 +124,7 @@ export function generateDFSSteps(graph: GraphData, startNode: string): Step[] {
     }
   }
 
-  steps.push(createGraphStep(stepId++, 'done', 'DFS complete! Traversed all accessible nodes.', 11, graph, visited, undefined, stack));
+  steps.push(createGraphStep(stepId, 'done', 'DFS complete! Traversed all accessible nodes.', 11, graph, visited, undefined, stack));
   return steps;
 }
 
@@ -223,7 +225,8 @@ export function generateDijkstraSteps(graph: GraphData, startNode: string): Step
           undefined,
           current,
           distances,
-          previous
+          previous,
+          undefined, undefined, [current, neighbor]
         ));
         continue;
       }
@@ -232,7 +235,7 @@ export function generateDijkstraSteps(graph: GraphData, startNode: string): Step
       steps.push(createGraphStep(
         stepId++,
         'check-relaxation',
-        `Check path to neighbor ${neighbor} via node ${current}. Path length: ${distances[current]} + ${weight} = ${alt}. Current distance: ${distances[neighbor]}.`,
+        `Check path to neighbor ${neighbor} via node ${current}. Path length: ${distances[current]} + ${weight} = ${alt}. Current distance: ${distances[neighbor] === Infinity ? '∞' : distances[neighbor]}.`,
         6,
         graph,
         visited,
@@ -240,7 +243,8 @@ export function generateDijkstraSteps(graph: GraphData, startNode: string): Step
         undefined,
         current,
         distances,
-        previous
+        previous,
+        undefined, undefined, [current, neighbor]
       ));
 
       if (alt < distances[neighbor]) {
@@ -250,21 +254,22 @@ export function generateDijkstraSteps(graph: GraphData, startNode: string): Step
           stepId++,
           'relax',
           `New shorter path to ${neighbor} found! Update distance to ${alt} and previous node to ${current}.`,
-          7,
+          8,
           graph,
           visited,
           undefined,
           undefined,
           current,
           distances,
-          previous
+          previous,
+          undefined, undefined, [current, neighbor]
         ));
       }
     }
   }
 
   steps.push(createGraphStep(
-    stepId++,
+    stepId,
     'done',
     "Dijkstra's shortest path calculations complete!",
     9,
@@ -280,15 +285,24 @@ export function generateDijkstraSteps(graph: GraphData, startNode: string): Step
   return steps;
 }
 
-// Heuristic straight line distance mappings to node 'F' for standard coordinate node sets.
-const HEURISTICS: Record<string, number> = {
-  A: 450,
-  B: 308,
-  C: 308,
-  D: 165,
-  E: 165,
-  F: 0,
-};
+// Fewest remaining hops times the cheapest edge is a consistent lower bound
+// for every start/goal pair. Count hops backwards so directed edges work too.
+function estimateCosts(graph: GraphData, goal: string) {
+  const costs: Record<string, number> = { [goal]: 0 }
+  const cheapest = Math.min(...graph.edges.map(edge => edge.weight ?? 1))
+  const queue = [goal]
+  for (const current of queue) {
+    for (const edge of graph.edges) {
+      const previous = edge.target === current ? edge.source
+        : !graph.directed && edge.source === current ? edge.target : null
+      if (previous !== null && !(previous in costs)) {
+        costs[previous] = costs[current] + cheapest
+        queue.push(previous)
+      }
+    }
+  }
+  return costs
+}
 
 // ─── A* Search Algorithm ─────────────────────────────────────────────────────
 export function generateAStarSteps(graph: GraphData, startNode: string, endNode: string = 'F'): Step[] {
@@ -307,13 +321,14 @@ export function generateAStarSteps(graph: GraphData, startNode: string, endNode:
     previous[node.id] = null;
   }
 
+  const heuristic = estimateCosts(graph, endNode);
   gScores[startNode] = 0;
-  fScores[startNode] = HEURISTICS[startNode] || 0;
+  fScores[startNode] = heuristic[startNode] || 0;
 
   steps.push(createGraphStep(
     stepId++,
     'init',
-    `Initialize A* Search from node ${startNode} to target ${endNode}. Set start node g(start) = 0 and f(start) = h(start) = ${fScores[startNode]}.`,
+    `Search from ${startNode} to ${endNode}. Estimate the remaining cost using the fewest hops times the cheapest edge. At the start, g = 0 and h = ${fScores[startNode]}.`,
     1,
     graph,
     visited,
@@ -339,7 +354,7 @@ export function generateAStarSteps(graph: GraphData, startNode: string, endNode:
       stepId++,
       'select-min-f',
       `Select node ${current} with minimum f(x) = ${fScores[current]} from open list.`,
-      3,
+      4,
       graph,
       visited,
       openSet,
@@ -358,12 +373,13 @@ export function generateAStarSteps(graph: GraphData, startNode: string, endNode:
         temp = previous[temp];
       }
 
+      openSet.splice(openSet.indexOf(current), 1);
       visited.push(current);
       steps.push(createGraphStep(
-        stepId++,
+        stepId,
         'done',
         `Goal node ${endNode} reached! Shortest path: [${path.join(' → ')}]. Cost: ${gScores[endNode]}.`,
-        8,
+        5,
         graph,
         visited,
         openSet,
@@ -391,14 +407,15 @@ export function generateAStarSteps(graph: GraphData, startNode: string, endNode:
           stepId++,
           'skip-visited',
           `Neighbor ${neighbor} is already evaluated (in closed list). Skip.`,
-          5,
+          7,
           graph,
           visited,
           openSet,
           undefined,
           current,
           gScores,
-          previous
+          previous,
+          undefined, undefined, [current, neighbor]
         ));
         continue;
       }
@@ -409,20 +426,21 @@ export function generateAStarSteps(graph: GraphData, startNode: string, endNode:
         stepId++,
         'check-relaxation',
         `Evaluate neighbor ${neighbor}. Calculated tentative g(${neighbor}) = g(${current}) + ${weight} = ${tentativeG}.`,
-        6,
+        8,
         graph,
         visited,
         openSet,
         undefined,
         current,
         gScores,
-        previous
+        previous,
+        undefined, undefined, [current, neighbor]
       ));
 
       if (tentativeG < gScores[neighbor]) {
         previous[neighbor] = current;
         gScores[neighbor] = tentativeG;
-        const h = HEURISTICS[neighbor] || 0;
+        const h = heuristic[neighbor] || 0;
         fScores[neighbor] = tentativeG + h;
 
         if (!openSet.includes(neighbor)) {
@@ -432,25 +450,26 @@ export function generateAStarSteps(graph: GraphData, startNode: string, endNode:
         steps.push(createGraphStep(
           stepId++,
           'relax',
-          `Shorter route to ${neighbor} found via ${current}! Update g(${neighbor}) = ${tentativeG}, f(${neighbor}) = g(${tentativeG}) + h(${h}) = ${fScores[neighbor]}. Add to open list.`,
-          7,
+          `Shorter route to ${neighbor} found via ${current}! Update g(${neighbor}) = ${tentativeG}, f(${neighbor}) = ${tentativeG} + ${h} = ${fScores[neighbor]}. Add to open list.`,
+          10,
           graph,
           visited,
           openSet,
           undefined,
           current,
           gScores,
-          previous
+          previous,
+          undefined, undefined, [current, neighbor]
         ));
       }
     }
   }
 
   steps.push(createGraphStep(
-    stepId++,
+    stepId,
     'fail',
     `Open set is empty but target ${endNode} was not reached. No path exists.`,
-    9,
+    13,
     graph,
     visited,
     openSet,
@@ -523,7 +542,7 @@ export function generatePrimSteps(graph: GraphData, startNode: string): Step[] {
       stepId++,
       'add-to-mst',
       `Extract vertex ${u} with minimum key (${minKey}) and add it to the MST.`,
-      4,
+      5,
       graph,
       visited,
       undefined,
@@ -544,8 +563,8 @@ export function generatePrimSteps(graph: GraphData, startNode: string): Step[] {
         steps.push(createGraphStep(
           stepId++,
           'check-edge',
-          `Evaluate edge (${u} - ${v}) with weight ${weight}. Key at ${v} is currently ${keys[v]}.`,
-          5,
+          `Evaluate edge (${u} - ${v}) with weight ${weight}. The current key for ${v} is ${keys[v] === Infinity ? '∞' : keys[v]}.`,
+          7,
           graph,
           visited,
           undefined,
@@ -554,18 +573,20 @@ export function generatePrimSteps(graph: GraphData, startNode: string): Step[] {
           keys,
           undefined,
           undefined,
-          mstEdges
+          mstEdges,
+          [u, v]
         ));
 
         if (weight < keys[v]) {
+          const prior = keys[v];
           keys[v] = weight;
           parent[v] = u;
 
           steps.push(createGraphStep(
             stepId++,
             'update-key',
-            `Edge weight ${weight} < keys[${v}] (${keys[v]}). Update keys[${v}] = ${weight} and parent[${v}] = ${u}.`,
-            6,
+            `The edge costs ${weight}, less than ${prior === Infinity ? '∞' : prior}. Update the key for ${v} to ${weight} and set its parent to ${u}.`,
+            8,
             graph,
             visited,
             undefined,
@@ -574,7 +595,8 @@ export function generatePrimSteps(graph: GraphData, startNode: string): Step[] {
             keys,
             undefined,
             undefined,
-            mstEdges
+            mstEdges,
+            [u, v]
           ));
         }
       }
@@ -582,10 +604,10 @@ export function generatePrimSteps(graph: GraphData, startNode: string): Step[] {
   }
 
   steps.push(createGraphStep(
-    stepId++,
+    stepId,
     'done',
     `Prim's MST complete! Constructed minimum spanning tree with ${mstEdges.length} edges.`,
-    8,
+    9,
     graph,
     visited,
     undefined,
@@ -659,7 +681,8 @@ export function generateKruskalSteps(graph: GraphData): Step[] {
       undefined,
       undefined,
       undefined,
-      mstEdges
+      mstEdges,
+      [edge.source, edge.target]
     ));
 
     if (rootU !== rootV) {
@@ -674,22 +697,6 @@ export function generateKruskalSteps(graph: GraphData): Step[] {
         stepId++,
         'union-edge',
         `No cycle created by adding this edge (different root clusters). Union roots and add edge (${edge.source} - ${edge.target}) to the MST.`,
-        4,
-        graph,
-        visited,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        undefined,
-        mstEdges
-      ));
-    } else {
-      steps.push(createGraphStep(
-        stepId++,
-        'cycle-detected',
-        `Adding edge (${edge.source} - ${edge.target}) would cause a cycle (same root cluster: ${rootU}). Discard edge.`,
         5,
         graph,
         visited,
@@ -699,13 +706,31 @@ export function generateKruskalSteps(graph: GraphData): Step[] {
         undefined,
         undefined,
         undefined,
-        mstEdges
+        mstEdges,
+        [edge.source, edge.target]
+      ));
+    } else {
+      steps.push(createGraphStep(
+        stepId++,
+        'cycle-detected',
+        `Adding edge (${edge.source} - ${edge.target}) would cause a cycle (same root cluster: ${rootU}). Discard edge.`,
+        6,
+        graph,
+        visited,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        undefined,
+        mstEdges,
+        [edge.source, edge.target]
       ));
     }
   }
 
   steps.push(createGraphStep(
-    stepId++,
+    stepId,
     'done',
     `Kruskal's MST complete! Minimum spanning tree constructed.`,
     7,

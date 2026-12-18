@@ -10,6 +10,7 @@ function cloneTree(root: TreeNode | null): TreeNode | null {
     left: cloneTree(root.left || null),
     right: cloneTree(root.right || null),
     height: root.height,
+    balance: root.balance,
     parent: root.parent,
   };
 }
@@ -49,7 +50,7 @@ export function generateBSTInsertSteps(initialRoot: TreeNode | null, newValue: n
   let stepId = 0;
   let root = cloneTree(initialRoot);
 
-  const newNodeId = `node-${Date.now()}-${newValue}`;
+  const newNodeId = `bst-${newValue}`;
   const newNode: TreeNode = {
     id: newNodeId,
     value: newValue,
@@ -60,39 +61,37 @@ export function generateBSTInsertSteps(initialRoot: TreeNode | null, newValue: n
 
   if (!root) {
     root = newNode;
-    steps.push(createTreeStep(stepId++, 'insert-root', `Tree is empty. Insert value ${newValue} as the root node.`, 1, root, newNodeId));
+    steps.push(createTreeStep(stepId, 'insert-root', `Tree is empty. Insert value ${newValue} as the root node.`, 2, root, newNodeId));
     return { steps, newRoot: root };
   }
 
-  steps.push(createTreeStep(stepId++, 'start-insert', `Start BST insertion for value ${newValue} from the root node.`, 2, root, root.id));
+  steps.push(createTreeStep(stepId++, 'start-insert', `Start BST insertion for value ${newValue} from the root node.`, 1, root, root.id));
 
   let current: TreeNode | null = root;
-  let parentNode: TreeNode | null = null;
 
   while (current) {
-    parentNode = current;
     steps.push(createTreeStep(stepId++, 'compare', `Compare value ${newValue} with current node ${current.value}.`, 3, root, current.id, current.id));
 
     if (newValue < current.value) {
       steps.push(createTreeStep(stepId++, 'move-left', `Since ${newValue} < ${current.value}, check the left child.`, 4, root, current.id));
       if (!current.left) {
-        current.left = { ...newNode, parent: parentNode.id };
-        steps.push(createTreeStep(stepId++, 'insert-left', `Left child is empty. Insert node ${newValue} here.`, 5, root, current.left.id));
+        current.left = { ...newNode, parent: current.id };
+        steps.push(createTreeStep(stepId++, 'insert-left', `Left child is empty. Insert node ${newValue} here.`, 4, root, current.left.id));
         break;
       }
       current = current.left;
     } else {
       steps.push(createTreeStep(stepId++, 'move-right', `Since ${newValue} >= ${current.value}, check the right child.`, 6, root, current.id));
       if (!current.right) {
-        current.right = { ...newNode, parent: parentNode.id };
-        steps.push(createTreeStep(stepId++, 'insert-right', `Right child is empty. Insert node ${newValue} here.`, 7, root, current.right.id));
+        current.right = { ...newNode, parent: current.id };
+        steps.push(createTreeStep(stepId++, 'insert-right', `Right child is empty. Insert node ${newValue} here.`, 6, root, current.right.id));
         break;
       }
       current = current.right;
     }
   }
 
-  steps.push(createTreeStep(stepId++, 'done', `Finished BST insertion of value ${newValue}.`, 9, root));
+  steps.push(createTreeStep(stepId, 'done', `Finished BST insertion of value ${newValue}.`, 7, root));
   return { steps, newRoot: root };
 }
 
@@ -105,16 +104,16 @@ export function generateTraversalSteps(root: TreeNode | null, type: 'inorder' | 
   const result: number[] = [];
   const callStack: string[] = [];
 
-  steps.push(createTreeStep(stepId++, 'init', `Start ${type} traversal. Root: ${root ? root.value : 'Empty'}.`, 1, root, root?.id, null, visited, callStack, result));
+  steps.push(createTreeStep(stepId++, 'init', `Start ${type} traversal. Root: ${root ? root.value : 'Empty'}.`, 8, root, root?.id, null, visited, callStack, result));
 
   function traverse(node: TreeNode | null) {
     if (!node) {
-      steps.push(createTreeStep(stepId++, 'base-case', 'Encountered null node. Backtrack.', 2, root, null, null, visited, callStack, result));
+      steps.push(createTreeStep(stepId++, 'base-case', 'Encountered null node. Backtrack.', 9, root, null, null, visited, callStack, result));
       return;
     }
 
     callStack.push(`traverse(${node.value})`);
-    steps.push(createTreeStep(stepId++, 'visit-node', `Call traversal on node ${node.value}. Push to recursion stack.`, 3, root, node.id, null, visited, callStack, result));
+    steps.push(createTreeStep(stepId++, 'visit-node', `Call traversal on node ${node.value}. Push to recursion stack.`, 8, root, node.id, null, visited, callStack, result));
 
     if (type === 'preorder') {
       result.push(node.value);
@@ -123,17 +122,17 @@ export function generateTraversalSteps(root: TreeNode | null, type: 'inorder' | 
     }
 
     // Traverse left
-    steps.push(createTreeStep(stepId++, 'traverse-left', `Traverse left subtree of node ${node.value}.`, 5, root, node.id, null, visited, callStack, result));
+    steps.push(createTreeStep(stepId++, 'traverse-left', `Traverse left subtree of node ${node.value}.`, 10, root, node.id, null, visited, callStack, result));
     traverse(node.left || null);
 
     if (type === 'inorder') {
       result.push(node.value);
       visited.push(node.id);
-      steps.push(createTreeStep(stepId++, 'record-inorder', `In-order: Record node ${node.value} after left subtree completes.`, 6, root, node.id, null, visited, callStack, result));
+      steps.push(createTreeStep(stepId++, 'record-inorder', `In-order: Record node ${node.value} after left subtree completes.`, 11, root, node.id, null, visited, callStack, result));
     }
 
     // Traverse right
-    steps.push(createTreeStep(stepId++, 'traverse-right', `Traverse right subtree of node ${node.value}.`, 7, root, node.id, null, visited, callStack, result));
+    steps.push(createTreeStep(stepId++, 'traverse-right', `Traverse right subtree of node ${node.value}.`, 12, root, node.id, null, visited, callStack, result));
     traverse(node.right || null);
 
     if (type === 'postorder') {
@@ -143,11 +142,11 @@ export function generateTraversalSteps(root: TreeNode | null, type: 'inorder' | 
     }
 
     callStack.pop();
-    steps.push(createTreeStep(stepId++, 'return-node', `Finished node ${node.value}. Pop from recursion stack.`, 9, root, node.parent, null, visited, callStack, result));
+    steps.push(createTreeStep(stepId++, 'return-node', `Finished node ${node.value}. Pop from recursion stack.`, 13, root, node.parent, null, visited, callStack, result));
   }
 
   traverse(root);
-  steps.push(createTreeStep(stepId++, 'done', `${type} traversal complete! Traversals result: [${result.join(', ')}].`, 10, root, null, null, visited, callStack, result));
+  steps.push(createTreeStep(stepId++, 'done', `${type} traversal complete! Traversals result: [${result.join(', ')}].`, 13, root, null, null, visited, callStack, result));
   return steps;
 }
 
@@ -179,15 +178,15 @@ export function generateAVLSteps(initialValues: number[]): Step[] {
   let stepId = 0;
   let root: TreeNode | null = null;
 
-  function rotateRight(y: TreeNode): TreeNode {
+  function rotateRight(y: TreeNode, codeLine = 5): TreeNode {
     const x = y.left!;
     const T2 = x.right || null;
 
     steps.push(createTreeStep(
       stepId++,
       'rotate-right-prep',
-      `Imbalance at node ${y.value} (balance = ${getBalance(y)}). Perform RIGHT rotation around node ${x.value}.`,
-      3,
+      `Rotate right at ${y.value} (balance ${getBalance(y)}). Its left child ${x.value} moves up.`,
+      codeLine,
       root,
       y.id,
       x.id
@@ -211,15 +210,15 @@ export function generateAVLSteps(initialValues: number[]): Step[] {
     return x;
   }
 
-  function rotateLeft(x: TreeNode): TreeNode {
+  function rotateLeft(x: TreeNode, codeLine = 6): TreeNode {
     const y = x.right!;
     const T2 = y.left || null;
 
     steps.push(createTreeStep(
       stepId++,
       'rotate-left-prep',
-      `Imbalance at node ${x.value} (balance = ${getBalance(x)}). Perform LEFT rotation around node ${y.value}.`,
-      4,
+      `Rotate left at ${x.value} (balance ${getBalance(x)}). Its right child ${y.value} moves up.`,
+      codeLine,
       root,
       x.id,
       y.id
@@ -256,14 +255,18 @@ export function generateAVLSteps(initialValues: number[]): Step[] {
         balance: 0,
       };
       
-      // Update global root reference temporarily for step visualization
-      if (!root) root = newNode;
+      // Link the new leaf before the snapshot so the active node is visible.
+      const parent = parentId ? findNode(root, parentId) : null;
+      if (!parent) root = newNode;
+      else if (val < parent.value) parent.left = newNode;
+      else parent.right = newNode;
+      updateHeights(root);
 
       steps.push(createTreeStep(
         stepId++,
         'avl-insert-leaf',
-        `Insert value ${val} as a new leaf node under parent.`,
-        1,
+        parent ? `Insert ${val} as a leaf under ${parent.value}.` : `Insert ${val} as the root.`,
+        2,
         root,
         newNodeId
       ));
@@ -340,13 +343,13 @@ export function generateAVLSteps(initialValues: number[]): Step[] {
     if (balance > 1 && val > node.left!.value) {
       steps.push(createTreeStep(stepId++, 'avl-double-prep', `Left-Right case detected. First rotate left around child node ${node.left!.value}.`, 7, root, node.left!.id));
       
-      node.left = rotateLeft(node.left!);
+      node.left = rotateLeft(node.left!, 8);
       updateHeights(root);
       
       const parentOfNode = node.parent;
       const isLeftChild = parentOfNode && root && findNode(root, parentOfNode)?.left?.id === node.id;
 
-      const rotated = rotateRight(node);
+      const rotated = rotateRight(node, 8);
       if (!parentOfNode) {
         root = rotated;
       } else {
@@ -365,13 +368,13 @@ export function generateAVLSteps(initialValues: number[]): Step[] {
     if (balance < -1 && val < node.right!.value) {
       steps.push(createTreeStep(stepId++, 'avl-double-prep', `Right-Left case detected. First rotate right around child node ${node.right!.value}.`, 9, root, node.right!.id));
       
-      node.right = rotateRight(node.right!);
+      node.right = rotateRight(node.right!, 10);
       updateHeights(root);
 
       const parentOfNode = node.parent;
       const isLeftChild = parentOfNode && root && findNode(root, parentOfNode)?.left?.id === node.id;
 
-      const rotated = rotateLeft(node);
+      const rotated = rotateLeft(node, 10);
       if (!parentOfNode) {
         root = rotated;
       } else {
@@ -398,7 +401,7 @@ export function generateAVLSteps(initialValues: number[]): Step[] {
 
   // Insert all values one-by-one, generating step frames
   for (const v of initialValues) {
-    steps.push(createTreeStep(stepId++, 'avl-insert-start', `Begin insertion of value ${v}.`, 0, root));
+    steps.push(createTreeStep(stepId++, 'avl-insert-start', `Begin insertion of value ${v}.`, 1, root));
     root = insert(root, v);
     updateHeights(root);
   }
