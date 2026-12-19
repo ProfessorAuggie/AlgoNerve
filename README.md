@@ -6,12 +6,16 @@ By **Vaibhav Kushwaha**
 
 AlgoNerve teaches data structures and algorithms through **212 illustrated lessons in 33 chapters**. Step through an example, predict what changes next, then check the diagram and pseudocode.
 
+![AlgoNerve interactive sorting demonstration](./public/share.png)
+
+Use the two controls below the homepage illustration to switch between bubble sort and a shortest-path graph. On the graph, choose a destination to see the cheapest route and its cost.
+
 ## Try a lesson
 
 Open **Binary Search** and look for 22. The first middle value is 14. Before you advance, decide which values can be ruled out. Use **Edit input** to try a target that falls between two values and see what happens when the search interval becomes empty.
 
 - **59 lessons** run algorithms in the browser and highlight the corresponding pseudocode. **50** of these let you change the inputs. For example, try descending order in [Bubble Sort](https://algonerve.vercel.app/visualize/bubble-sort) or switch graphs in [Breadth-First Search](https://algonerve.vercel.app/visualize/bfs).
-- **153 lessons** use fixed, illustrated examples. In [KMP](https://algonerve.vercel.app/visualize/kmp), follow the pattern and prefix table to see how a mismatch affects the next comparison.
+- **153 lessons** use fixed, illustrated examples with the corresponding pseudocode highlighted at each step. In [KMP](https://algonerve.vercel.app/visualize/kmp), follow the pattern and prefix table to see how a mismatch affects the next comparison.
 
 Use **Back**, **Next**, or the numbered timeline to inspect a step. Press **Play** for automatic playback and choose a speed from 0.5× to 4×. Long lessons also have a slider.
 
@@ -72,7 +76,7 @@ Use the preview URL Vite printed if its port differs.
 
 ## Project layout
 
-The app uses React 19, TypeScript, Vite, React Router, Zustand, CSS, and SVG. Inter and JetBrains Mono are bundled with their licenses in `src/fonts`.
+The app uses React 19, TypeScript, Vite, React Router, Zustand, CSS, and SVG. It uses system fonts, with indigo and midnight themes shared with [DSAlgo Lab](https://dsalgolab.vercel.app/) and [AlgoHub](https://algohub-auggie.vercel.app/).
 
 | Path | Contents |
 | --- | --- |

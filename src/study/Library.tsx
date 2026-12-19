@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ChevronRight, File, FileCheck } from 'lucide-react'
 import type { AlgorithmMeta } from '../algorithms/types'
@@ -55,6 +55,25 @@ export function Library({ progress, initialChapter }: { progress: boolean; initi
   const [chapter, setChapter] = useState(initialChapter)
   const [status, setStatus] = useState('')
   const [search, setSearch] = useState('')
+  // Preserve which cards were open while printing the filtered sheets.
+  useEffect(() => {
+    if (progress) return
+    let closed: HTMLDetailsElement[] = []
+    function expand() {
+      closed = Array.from(document.querySelectorAll<HTMLDetailsElement>('.study__sheet details:not([open])'))
+      for (const section of closed) section.open = true
+    }
+    function restore() {
+      for (const section of closed) section.open = false
+      closed = []
+    }
+    window.addEventListener('beforeprint', expand)
+    window.addEventListener('afterprint', restore)
+    return () => {
+      window.removeEventListener('beforeprint', expand)
+      window.removeEventListener('afterprint', restore)
+    }
+  }, [progress])
   const query = fold(search.trim())
   const groups = chapters.filter(c => !chapter || chapter === c.id).map(c => ({
     ...c,

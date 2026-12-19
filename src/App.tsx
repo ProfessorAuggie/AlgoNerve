@@ -49,7 +49,7 @@ function Course() {
     return () => { scrollPositions.set(key, window.scrollY) }
   }, [action, key, lesson, pathname])
   useEffect(() => {
-    const resize = matchMedia('(min-width:1260px)')
+    const resize = matchMedia('(min-width:1100px)')
     const fullscreen = () => { if (resize.matches) showMenu(false) }
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === '`' && !menu) {

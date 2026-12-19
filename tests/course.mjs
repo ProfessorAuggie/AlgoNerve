@@ -67,6 +67,7 @@ try {
     if (guide) {
       assert.equal(hasInput(id), false, id + ' cannot edit a fixed example')
       assert.equal(steps.length, guide.steps.length, id)
+      assert.equal(guide.lines.length, steps.length, id + " missing guided code mapping")
     } else {
       assert.ok(insights[id]?.trim(), id + ' missing takeaway')
       assert.ok(exercise, id + ' missing practice question')
@@ -80,13 +81,13 @@ try {
     for (const [index, step] of steps.entries()) {
       const where = id + ' step ' + (index + 1)
       assert.ok(step.description.trim() && step.action.trim(), where)
+      assert.ok(Number.isInteger(step.codeLine) && lines[step.codeLine - 1]?.trim(),
+        where + ' invalid pseudocode line ' + step.codeLine)
       if (guide) {
         const frame = guide.steps[index]
         checkFrame(frame, where)
         checkDiagram(createElement(Tiles, { frame }), where)
       } else {
-        assert.ok(Number.isInteger(step.codeLine) && step.codeLine >= 1 && step.codeLine <= lines.length,
-          where + ' invalid pseudocode line ' + step.codeLine)
         checkDiagram(createElement(Diagram, { step, algo }), where)
       }
       count++

@@ -6,6 +6,8 @@ export type Frame = [
   focus?: Record<string, number[]> // zero-based indices, keyed by row label
 ]
 export type Guide = {
+  // One-based pseudocode line for the operation illustrated by each frame.
+  lines: number[]
   steps: Frame[]
   // A compact decision or calculation about the worked example.
   quiz: [question: string, correct: string, alternative: string, another: string, why: string]

@@ -2,19 +2,21 @@ import type { GraphPayload, Step } from '../algorithms/types'
 import { Canvas, Move, Row } from './Pieces'
 import type { Tone } from './Pieces'
 
-export function Vertex({ text, radius = 30, active, badge }: {
-  text: string, radius?: number, active?: boolean, badge?: number
+export function Vertex({ text, radius = 30, active, badge, color }: {
+  text: string, radius?: number, active?: boolean, badge?: number, color?: 'RED' | 'BLACK'
 }) {
+  // Red-black tree colors carry information independent of the current theme.
+  const face = color === 'RED' ? '#bb263e' : color === 'BLACK' ? '#15171e' : 'var(--face)'
   // A thin hatched rim keeps the label on the face of the node.
   return (
     <>
       <g className="outline">
         <circle cy={6} r={radius} fill="var(--shade)" />
         <circle cy={6} r={radius} fill="var(--hatch)" />
-        <circle r={radius} fill="var(--face)" />
-        {active && <circle r={radius + 5} fill="none" stroke="var(--coral)" />}
+        <circle r={radius} fill={face} />
+        {active && <circle r={radius + 5} fill="none" stroke="var(--indigo)" />}
       </g>
-      <text fill="var(--letter)" dy=".35em" fontSize={Math.min(radius * .9, radius * 2.6 / text.length)}>{text}</text>
+      <text fill={color ? 'white' : 'var(--letter)'} dy=".35em" fontSize={Math.min(radius * .9, radius * 2.6 / text.length)}>{text}</text>
       {badge !== undefined && (
         <g transform={`translate(0,${radius + 9})`}>
           <rect x={-19} y={-12} width={38} height={25} rx="6" fill="var(--paper-raised)" className="outline" />
@@ -59,7 +61,7 @@ export function GraphView({ step, id }: { step: Step, id: string }) {
         const chosen = mstEdges?.some(e => connects(e.source, e.target)) ||
           (!topological && path?.some((a, j) => connects(a, path[j+1])))
         const focus = checking && connects(...checking)
-        const route = previous && (previous[target] === source || previous[source] === target)
+        const route = !path && previous && (previous[target] === source || previous[source] === target)
         const dx = to.x - from.x
         const dy = to.y - from.y
         const offset = 38 / Math.hypot(dx, dy)
@@ -69,10 +71,10 @@ export function GraphView({ step, id }: { step: Step, id: string }) {
           <g key={i}>
             <line x1={from.x} y1={from.y} x2={to.x - dx * offset} y2={to.y - dy * offset}
               markerEnd={directed ? 'var(--tip)' : undefined}
-              stroke={focus || chosen || route ? 'var(--coral-deep)' : 'currentColor'} strokeWidth={chosen ? 6 : focus || route ? 4 : 2.3}
+              stroke={focus || chosen || route ? 'var(--indigo-deep)' : 'currentColor'} strokeWidth={chosen ? 6 : focus || route ? 4 : 2.3}
               strokeDasharray={focus ? '6 6' : undefined} />
             {showWeights && weight !== undefined && <g transform={`translate(${x},${y})`}>
-              <circle r="16" fill={focus || chosen ? 'var(--coral-200)' : 'var(--paper-raised)'} />
+              <circle r="16" fill={focus || chosen ? 'var(--indigo-200)' : 'var(--paper-raised)'} />
               <text dy=".35em" fontSize="18">{weight}</text>
             </g>}
           </g>

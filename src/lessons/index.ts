@@ -7,7 +7,8 @@ import type { Guides } from './types'
 export const guides: Guides = { ...fundamentals, ...graphs, ...math }
 
 export function guideSteps(id: string): Step[] {
-  return guides[id].steps.map(([action, description, rows, focus], index) => ({
-    id: index, action, description, codeLine: index + 1, payload: { rows, focus }
+  const { steps, lines } = guides[id]
+  return steps.map(([action, description, rows, focus], index) => ({
+    id: index, action, description, codeLine: lines[index], payload: { rows, focus }
   }))
 }

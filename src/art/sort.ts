@@ -1,233 +1,118 @@
-// Start at the first inversion. Subsequent passes include every comparison.
-function bubbleSort() {
-  const values = [3, 5, 7, 2, 6, 1, 4];
-  const steps = [];
-  for (let end = values.length - 1; end > 0; end--) {
-    let changed = false;
-    for (let i = 0; i < end; i++) {
-      const swap = values[i] > values[i + 1];
-      if (!steps.length && !swap) continue;
-      steps.push({ values: [...values], i, swap });
-      if (swap) {
-        [values[i], values[i + 1]] = [values[i + 1], values[i]];
-        changed = true;
-      }
+// Arrange the first two values out of order so the first comparison animates
+// and Restart always brings the learner back to the first comparison.
+type Frame = {values: number[], i: number, end: number, swap: boolean}
+function bubbleTrace() {
+  const a = [5, 2, 7, 3, 6, 1, 4]
+  const frames: Frame[] = []
+  for (let end=a.length-1; end>0; end--) {
+    let moved = false
+    for (let i=0; i<end; i++) {
+      const swap = a[i] > a[i+1]
+      frames.push({values:a.slice(), i, end, swap})
+      if (!swap) continue
+      const left = a[i]
+      a[i] = a[i+1]
+      a[i+1] = left
+      moved = true
     }
-    if (!changed) break;
+    if (!moved) break
   }
-  steps.push({ values, i: -1 });
-  return steps;
+  frames.push({values:a, i:-1, end:-1, swap:false})
+  return frames
 }
 
-const steps = bubbleSort();
-const last = steps.length - 1;
-const x = (i:number) => 101 + 73 * i;
-const y = (i:number) => 332 - 24 * i;
-const height = (value:number) => 30 + value * 17;
-const drawing = `
-  <svg class="sort-scene" dir="ltr" viewBox="0 0 640 400" aria-hidden="true">
-    <defs>
-      <pattern id="sort-grid" width="73" height="24" patternUnits="userSpaceOnUse">
-        <path d="M0 0L73 24M0 24L73 0" stroke="var(--grid-line)" stroke-width="1" />
-      </pattern>
-      <radialGradient id="sort-fade"><stop offset="45%" stop-color="white"/><stop offset="100%" stop-color="white" stop-opacity="0"/></radialGradient>
-      <mask id="sort-mask"><ellipse cx="320" cy="221" rx="389" ry="233" fill="url(#sort-fade)"/></mask>
-    </defs>
-    <rect x="-80" y="-20" width="800" height="480" fill="url(#sort-grid)" mask="url(#sort-mask)" opacity=".72"/>
-    <g class="sort-ink" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M18 351 547 177 637 207 108 381Z" stroke="none" fill="var(--art-outline)" opacity=".13"/>
-      <path d="M10 332v13l91 30 529-174v-13" fill="var(--side)"/>
-      <path d="M10 332v13l91 30v-13" fill="url(#lab-lines)"/>
-      <path d="M10 332l529-174 91 30-529 174Z" fill="var(--art-top)"/>
-      <path d="M101 362v13"/>
-      <g class="sort-bars"></g>
-      <g class="sort-note"></g>
+const trace = bubbleTrace()
+export const last = trace.length-1
+// The two ground axes rise and fall by one for every four screen units.
+const slot = (i: number) => [92+76*i, 336-19*i]
+const height = (n: number) => 26+14*n
+function color(j: number, {i,end}: Frame) {
+  if (j>end) return 'placed'
+  return j===i || j===i+1 ? 'pair' : 'waiting'
+}
+function markers(frame: Frame) {
+  return frame.values.map((_,j)=>{
+    const [x,y] = slot(j)
+    return `<path class="sort-mark ${color(j,frame)}" d="M${x+12} ${y+9.5}l28 -7"/>`
+  }).join('')
+}
+function block(value: number, j: number, frame: Frame, before: Frame) {
+  const [x,y] = slot(j)
+  const z = height(value)
+  const from = before.values.indexOf(value)
+  const motion = j===from ? '' : j>from ? 'pass-behind' : 'pass-ahead'
+  const [u,v] = slot(from)
+  return `<g class="sort-block ${color(j,frame)} was-${color(from,before)} ${motion}" transform="translate(${x} ${y})"
+      style="--from-x:${u-x}px;--from-y:${v-y}px">
+    <g class="sort-shift">
+      <path class="sort-side" d="M0 0 -52 -13v-${z}l52 13Z"/>
+      <path stroke="none" fill="url(#sort-hatch)" d="M0 0 -52 -13v-${z}l52 13Z"/>
+      <path class="sort-face" d="M0 0 52 -13v-${z}l-52 13Z"/>
+      <path class="sort-top" d="M0 -${z}l52 -13 -52 -13 -52 13Z"/>
+      <text class="sort-value" transform="matrix(1 -.25 0 1 26 ${26-z-6.5})">${value}</text>
+    </g></g>`
+}
+
+function callout({values,i,swap}: Frame, word: string) {
+  const complete = i===-1
+  const top = (j: number) => slot(j)[1] - height(values[j]) - 37
+  const x = complete ? 320 : slot(i)[0]+38
+  const y = complete ? 73 : Math.max(22, Math.min(top(i),top(i+1))-100)
+  const span = Math.max(86,word.length*11+36)
+  const width = complete ? span+24 : span+68
+  const badge = `<g class="sort-caption"><rect x="${-width/2}" y="-19" width="${width}" height="38" rx="19"/>
+    <text x="${complete ? 12 : -34}" y="6">${word}</text>
+    ${complete ? `<path d="M${16-width/2} 0l5 5 11 -11"/>` :
+      `<path class="sort-divider" d="M${width/2-72} -10v20"/>
+      <text class="sort-pair" x="${width/2-38}" y="6">${values[i]} ${swap?'&gt;':'&lt;'} ${values[i+1]}</text>`}</g>`
+  if (complete) return `<g class="sort-badge placed" transform="translate(${x} ${y})">${badge}</g>`
+  const a = top(i)-y, b = top(i+1)-y
+  const arrow = (u: number, v: number) => swap ? `<path d="M${u-9} ${v-11}l9 11 9 -11"/>` :
+    `<circle cx="${u}" cy="${v}" r="3"/>`
+  return `<g class="sort-badge" transform="translate(${x} ${y})">
+    <path d="M-38 ${a} C-38 16 38 16 38 ${b}" ${swap?'':'stroke-dasharray="6 6"'}/>
+    ${arrow(-38,a)}${arrow(38,b)}${badge}
+  </g>`
+}
+
+const platform = `
+  <defs>
+    <pattern id="sort-grid" width="74" height="18.5" patternUnits="userSpaceOnUse">
+      <path d="M0 9.25 37 0 74 9.25 37 18.5Z" stroke="currentColor" fill="none"/>
+    </pattern>
+    <pattern id="sort-hatch" width="5" height="5" patternUnits="userSpaceOnUse">
+      <path d="M-1 1 1 -1M0 5 5 0M4 6 6 4" stroke="#19235b" stroke-width=".9" opacity=".61"/>
+    </pattern>
+    <radialGradient id="sort-fade">
+      <stop offset=".3" stop-color="white"/><stop offset="1" stop-color="white" stop-opacity="0"/>
+    </radialGradient>
+    <mask id="sort-soft"><ellipse cx="320" cy="189" rx="357" ry="213" fill="url(#sort-fade)"/></mask>
+  </defs>
+  <rect width="640" height="378" fill="url(#sort-grid)" class="sort-paper" mask="url(#sort-soft)"/>
+  <path class="sort-shadow" d="M23 346 551 214 623 232 95 364Z"/>
+  <g class="sort-ink">
+    <g class="sort-deck">
+      <path class="sort-side" d="M20 323 92 341v15L20 338Z"/>
+      <path fill="url(#sort-hatch)" d="M20 323 92 341v15L20 338Z"/>
+      <path class="sort-face" d="M92 341 620 209v15L92 356Z"/>
+      <path class="sort-top" d="M20 323 548 191 620 209 92 341Z"/>
     </g>
-  </svg>`;
+`
 
-function bar(value:number) {
-  const h = height(value);
-  return `<g transform="translate(0 ${-h})">
-    <path d="M-55 0v${h}l55 18 55-18v-${h}" fill="var(--face)" />
-    <path d="M-55 0v${h}l55 18v-${h}" fill="var(--side)"/>
-    <path d="M-55 0v${h}l55 18v-${h}" fill="url(#lab-lines)"/>
-    <path d="M-55 0 0-18 55 0 0 18Z" fill="var(--top)"/>
-    <text transform="translate(27.5 40) skewY(-18)" text-anchor="middle" stroke="none" fill="var(--art-outline)">${value}</text>
-  </g>`;
-}
 
-const icons = {
-  prev: '<path d="M6 5v14M18 5 9 12l9 7z" />',
-  play: '<path d="m7 4 12 8-12 8Z" fill="currentColor"/>',
-  pause: '<path d="M8 5v14m8-14v14" stroke-width="4"/>',
-  next: '<path d="M18 5v14M6 5l9 7-9 7z"/>',
-  reset: '<path d="M3 4v6h6M3 10a9 9 0 1 1 2 8"/>',
-};
-const icon = (name:keyof typeof icons) =>
-  `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${icons[name]}</svg>`;
-
-export function mountDemo(element: HTMLDivElement, copy: Record<string, string>) {
-  element.innerHTML = `
-    ${drawing}
-    <div class="sort-controls" dir="ltr" role="group" aria-label="${copy.sorting}">
-      <b dir="auto">${copy.sorting}</b>
-      <div class="sort-buttons">
-        ${Object.entries({
-          prev: copy.previous,
-          play: copy.play,
-          next: copy.next,
-          reset: copy.restart,
-        })
-          .map(
-            ([name, label]) =>
-              `<button type="button" data-demo="${name}" aria-label="${label}" title="${label}">${icon(name as keyof typeof icons)}</button>`,
-          )
-          .join("")}
-      </div>
-    </div>
-    <span class="sr-only" aria-live="polite"></span>`;
-  const buttons: Record<string, HTMLButtonElement> = Object.fromEntries(
-    [...element.querySelectorAll("button")].map((btn) => [
-      btn.dataset.demo,
-      btn,
-    ]),
-  );
-  const group = element.querySelector(".sort-bars")!;
-  const note = element.querySelector(".sort-note")!;
-  const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  const bars = steps[0].values.map((value) => {
-    const node = document.createElementNS("http://www.w3.org/2000/svg", "g");
-    node.innerHTML = bar(value);
-    return { node, value, depth: 0 };
-  });
-  let index = 0, timer: number, frame: number;
-
-  function annotate({ i, values, swap }: typeof steps[number]) {
-    const label = i < 0 ? copy.sorted : swap ? copy.swap : copy.compare;
-    const middle = i < 0 ? 300 : x(i) + 36.5;
-    const top = (n:number) => y(n) - height(values[n]) - 30;
-    const left = top(i),
-      right = top(i + 1);
-    const apex = Math.min(left, right) - 71;
-    // Keep the callout alongside the tallest columns near the right edge.
-    const high = apex < 32;
-    const tx = i < 0 ? 289 : high ? middle - 124 : middle;
-    const ty = i < 0 ? 60 : high ? 21 : apex;
-    const controlY = Math.max(-10, apex + 10);
-    note.innerHTML = `
-      ${
-        i < 0
-          ? ""
-          : `<path d="M${x(i)} ${left} C${x(i) - 6} ${controlY} ${x(i + 1) + 6} ${controlY} ${x(i + 1)} ${right}" fill="none" stroke-width="3" ${swap ? "" : 'stroke-dasharray="4 6"'}/>
-      <path d="M${x(i) - 9} ${left - 9}l9 9 8-11M${x(i + 1) - 8} ${right - 11}l8 11 9-9" fill="none" stroke-width="3"/>`
-      }
-      <g transform="translate(${tx} ${ty})">
-        <rect y="-18" height="36" rx="18" fill="var(--art-top)" stroke-width="2"/>
-        <text dir="auto" y="6" text-anchor="middle" stroke="none" fill="var(--art-outline)">${label}</text>
-      </g>`;
-    const width = note.querySelector("text")!.getComputedTextLength() + 34;
-    const pill = note.querySelector("rect")!;
-    pill.setAttribute("width", String(width));
-    pill.setAttribute("x", String(-width / 2));
-    element.querySelector(".sr-only")!.textContent =
-      `${values.join(", ")}. ${label} ${i < 0 ? "" : values.slice(i, i + 2).join(", ")}`;
+// Only trusted numeric data from bubbleTrace is interpolated into the SVG.
+export function sortScene(step: number, from: number) {
+  const frame = trace[step]
+  const previous = trace[from]
+  const {i, values, swap} = frame
+  const action = i === -1 ? 'Sorted' : swap ? 'Swap' : 'Keep'
+  const cue = i === -1 ? action : action + ' ' + values[i] + ' and ' + values[i+1]
+  const label = `Step ${step+1} of ${trace.length}. ${values.join(', ')}. ${cue}.`
+  const moving = values.some((value,k) => value !== previous.values[k])
+  const pieces = values.map((value,k) => block(value,k,frame,previous)).reverse().join('')
+  return {
+    label,
+    svg: platform + `<g class="sort-pieces${moving ? ' exchanging' : ''}">` +
+      markers(frame) + pieces + callout(frame,action) + '</g></g>',
   }
-
-  function render(target:number, animate = true) {
-    cancelAnimationFrame(frame);
-    const from = steps[index];
-    const to = steps[target];
-    const moving =
-      animate &&
-      !motion.matches &&
-      Math.abs(target - index) === 1 &&
-      from.values.some((v, i) => v !== to.values[i]);
-    index = target;
-    element.dataset.demoStep = String(index);
-    buttons.prev.disabled = index === 0;
-    buttons.next.disabled = index === last;
-    if (index === last) pause();
-
-    function place(t:number) {
-      // Move the two blocks around each other in the ground plane.
-      for (const bar of bars) {
-        const start = from.values.indexOf(bar.value);
-        const end = to.values.indexOf(bar.value);
-        const slot = start + (end - start) * t;
-        const offset = (end - start) * Math.sin(t * Math.PI) * 47;
-        const active = t < 0.5 ? from.i : to.i;
-        const pos = t < 0.5 ? start : end;
-        bar.node.classList.toggle(
-          "is-accent",
-          active < 0 || pos === active || pos === active + 1,
-        );
-        bar.depth = y(slot) + offset * 0.33;
-        bar.node.setAttribute(
-          "transform",
-          `translate(${x(slot) + offset} ${bar.depth})`,
-        );
-      }
-      bars.sort((a, b) => a.depth - b.depth);
-      bars.forEach(({ node }, i) => {
-        if (group.children[i] !== node)
-          group.insertBefore(node, group.children[i] || null);
-      });
-    }
-    if (!moving) {
-      place(1);
-      annotate(to);
-      return;
-    }
-    note.replaceChildren();
-    const startTime = performance.now();
-    function move(time:number) {
-      const t = Math.max(0, Math.min(1, (time - startTime) / 420));
-      place((1 - Math.cos(t * Math.PI)) / 2);
-      if (t < 1) frame = requestAnimationFrame(move);
-      else annotate(to);
-    }
-    frame = requestAnimationFrame(move);
-  }
-  function setPlaying(playing:boolean) {
-    const label = playing ? copy.pause : copy.play;
-    buttons.play.title = label;
-    buttons.play.setAttribute("aria-label", label);
-    buttons.play.innerHTML = icon(playing ? "pause" : "play");
-  }
-  function pause() {
-    clearInterval(timer);
-    timer = 0;
-    setPlaying(false);
-  }
-  buttons.play.onclick = () => {
-    if (timer) return pause();
-    if (index === last) render(0, false);
-    setPlaying(true);
-    timer = window.setInterval(() => render(index + 1), 1150);
-  };
-  buttons.prev.onclick = () => {
-    pause();
-    render(index - 1);
-  };
-  buttons.next.onclick = () => {
-    pause();
-    render(index + 1);
-  };
-  buttons.reset.onclick = () => {
-    pause();
-    render(0, false);
-  };
-  const onVisibility = () => {
-    if (document.hidden) pause();
-  };
-  document.addEventListener("visibilitychange", onVisibility);
-  render(0);
-  document.fonts.ready.then(() => {
-    if (note.isConnected && note.childElementCount) annotate(steps[index]);
-  });
-  return () => {
-    clearInterval(timer);
-    cancelAnimationFrame(frame);
-    document.removeEventListener("visibilitychange", onVisibility);
-  };
 }

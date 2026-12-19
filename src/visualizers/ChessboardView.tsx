@@ -13,17 +13,17 @@ function Crown() {
 
 function MazeTile({ selected, value, end }: { selected: boolean, value: number, end: boolean }) {
   if (selected && value !== 1 && value !== 4) {
-    return <g fill="#291e1b">
+    return <g fill="var(--letter)">
       <circle r={12} cy={2} /><circle r={5} cx={10} cy={-8} /><circle r={5} cx={-10} cy={-8} />
-      <circle r={2} cy={2} cx={-4} fill="#fff" /><circle r={2} cy={2} cx={4} fill="#fff" />
-      <circle r={2} cy={9} fill="#fdac97" />
+      <circle r={2} cy={2} cx={-4} fill="var(--face)" /><circle r={2} cy={2} cx={4} fill="var(--face)" />
+      <circle r={2} cy={9} fill="var(--indigo-200)" />
     </g>
   }
   if (end) return <g stroke="currentColor" strokeWidth="2">
     <path d="M-16 12V1L10 -13 16 -6V12Z" fill="#ed9a64" />
     <circle cx={6} cy={2} r={3} fill="none" /><circle cx={-6} cy={5} r={2} fill="none" />
   </g>
-  if (value === 3) return <circle r="6" fill="var(--coral-deep)" />
+  if (value === 3) return <circle r="6" fill="var(--indigo-deep)" />
   if (value === 4 || selected) return <path d="M-9 -9 9 9 M9 -9 -9 9" stroke="var(--letter)" strokeWidth="4" />
 }
 
@@ -35,7 +35,6 @@ export function ChessboardView({ step, id }: { step: Step, id: string }) {
   const edge = queens ? 300 : 344
   const pitch = edge / size
   const origin = queens ? 0 : 1
-  const outside = maze && row != null && col != null && grid[row]?.[col] == null
   return (
     <Canvas title={step.description} width={450} height={440}>
       <g transform={`translate(${237 - edge / 2},48)`}>
@@ -79,10 +78,9 @@ export function ChessboardView({ step, id }: { step: Step, id: string }) {
           r === row || Math.abs(row - r) === Math.abs(col - c) ?
             <line key={c} x1={(c + .5) * pitch} y1={(r + .5) * pitch}
               x2={(col + .5) * pitch} y2={(row + .5) * pitch}
-              stroke="var(--coral-deep)" strokeDasharray="5 5" strokeWidth="3" /> : null)}
+              stroke="var(--indigo-deep)" strokeDasharray="5 5" strokeWidth="3" /> : null)}
       </g>
       {queens && <Row width={450} y={401} name="Solutions" values={[solutionsCount ?? 0]} />}
-      {outside && <text x={225} y={425} className="caption">Outside the maze</text>}
     </Canvas>
   )
 }

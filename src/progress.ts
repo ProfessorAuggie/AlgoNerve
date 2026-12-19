@@ -20,6 +20,17 @@ function readProgress(): Progress {
       progress[k] && typeof progress[k] === 'object' && !Array.isArray(progress[k])
     )) return empty
     if (!progress.last || !byId.has(progress.last)) progress.last = null
+    for (const [id, step] of Object.entries(progress.positions)) {
+      if (!byId.has(id) || !Number.isSafeInteger(step) || step < 0) delete progress.positions[id]
+    }
+    for (const [id, day] of Object.entries(progress.completed)) {
+      if (!byId.has(id) || typeof day !== 'string' || Number.isNaN(Date.parse(day))) delete progress.completed[id]
+    }
+    for (const [key, value] of Object.entries(progress.rounds)) {
+      if (!value || !Number.isSafeInteger(value.best) || !Number.isSafeInteger(value.total)
+        || !Number.isSafeInteger(value.count) || value.count < 1 || value.total < 1
+        || value.best < 0 || value.best > value.total) delete progress.rounds[key]
+    }
     return progress
   } catch { return empty }
 }

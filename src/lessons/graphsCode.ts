@@ -134,6 +134,7 @@ return best`,
 hash = 0
 for digit in firstWindow:
   hash = (hash * base + digit) mod modulus
+emit hash
 for outgoing, incoming in windowSlides:
   hash = (hash - outgoing * power) mod modulus
   hash = (hash * base + incoming) mod modulus
@@ -408,7 +409,14 @@ add(node, range, delta):
     apply(child, node.pending)
     add(child, range, delta)
   node.pending = 0
-  node.sum = node.left.sum + node.right.sum`,
+  node.sum = node.left.sum + node.right.sum
+query(node, range):
+  if disjoint(node, range): return 0
+  if range covers node: return node.sum
+  for child in node.children:
+    apply(child, node.pending)
+  node.pending = 0
+  return sum(query(child, range) for child in node.children)`,
 
   'rurq-fenwick': `change(i, d):
   if i > n: return

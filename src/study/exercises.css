@@ -30,7 +30,7 @@
 }
 .exercise-best .icon,
 .exercise-header b {
-  color: var(--coral-deep);
+  color: var(--indigo-deep);
 }
 .exercise {
   padding: clamp(15px, 3vw, 28px);
@@ -62,6 +62,8 @@
 .exercise .system-view__stage {
   min-height: 0;
   aspect-ratio: 1.68;
+  position: relative;
+  width: 100%;
 }
 .exercise-example {
   display: grid;
@@ -107,14 +109,19 @@
   cursor: default;
   opacity: 0.65;
 }
-.exercise-choices button:enabled:hover,
-.exercise-choices button.is-wrong {
-  border-color: var(--coral-deep);
-  background: var(--coral-50);
+.exercise-choices button:enabled:hover {
+  border-color: var(--indigo-deep);
+  background: var(--indigo-50);
   opacity: 1;
 }
+.exercise-choices button.is-wrong {
+  opacity: 1;
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
 .exercise-choices button.is-wrong span {
-  background: var(--coral-200);
+  background: #ac1641;
+  color: white;
 }
 .exercise-choices button.is-correct {
   border-color: #418b74;
@@ -143,7 +150,7 @@
   text-underline-offset: 3px;
 }
 .exercise-actions a:hover {
-  color: var(--coral-deep);
+  color: var(--indigo-deep);
 }
 .exercise-actions .btn {
   height: auto;
@@ -186,7 +193,7 @@
   font-size: clamp(17px, 2.4vw, 20px);
 }
 .exercise .exercise-clue .eyebrow {
-  color: var(--coral-ink);
+  color: var(--indigo-ink);
 }
 @media (max-width: 690px) {
   .exercise-choices--three {

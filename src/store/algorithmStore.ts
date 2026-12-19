@@ -94,33 +94,47 @@ interface AlgorithmState extends Inputs {
 function readInputs(id: string): Inputs {
   const defaults = defaultInputs(id)
   if (!hasInput(id)) return defaults
+  // A failed write (such as quota exhaustion) can leave an older readable value.
+  const pending = inMemory.get(id)
+  if (pending) return pending
   try {
     const raw = localStorage.getItem(storageKey(id))
     if (!raw) return defaults
     const saved = JSON.parse(raw)
-    const inputs = pickInputs(defaults, saved)
+    const inputs = pickInputs(id, defaults, saved)
     return inputError(id, inputs) ? defaults : inputs
   } catch {
-    return inMemory.get(id) ?? defaults
+    return defaults
   }
 }
 
-// Select only known fields. Never merge arbitrary localStorage data into the store.
-function pickInputs(base: Inputs, patch: Partial<Inputs>): Inputs {
-  const graphData = Object.values(graphPresets).find(graph =>
-    graph === patch.graphData || JSON.stringify(graph) === JSON.stringify(patch.graphData),
-  )
-  return {
-    inputArray: patch.inputArray ?? base.inputArray,
-    treeValues: patch.treeValues ?? base.treeValues,
-    graphData: graphData ?? base.graphData,
-    graphStartNode: patch.graphStartNode ?? base.graphStartNode,
-    graphGoal: patch.graphGoal ?? base.graphGoal,
-    dpString1: patch.dpString1 ?? base.dpString1,
-    dpString2: patch.dpString2 ?? base.dpString2,
-    recursionN: patch.recursionN ?? base.recursionN,
-    sortOrder: patch.sortOrder ?? base.sortOrder,
+// Read only the fields the selected lesson validates. The persisted payload may
+// contain stale fields belonging to a different input editor.
+function pickInputs(id: string, base: Inputs, patch: Partial<Inputs>): Inputs {
+  const { inputArray, treeValues, graphData, graphStartNode, graphGoal, dpString1, dpString2, recursionN, sortOrder } = base
+  const next = { inputArray, treeValues, graphData, graphStartNode, graphGoal, dpString1, dpString2, recursionN, sortOrder }
+  const kind = inputKind(id)
+  if (kind === 'sort' || kind === 'search' || kind === 'list') {
+    const values = patch.inputArray ?? inputArray
+    next.inputArray = Array.isArray(values) ? [...values] : values
   }
+  if (kind === 'tree') {
+    const keys = patch.treeValues ?? treeValues
+    next.treeValues = Array.isArray(keys) ? [...keys] : keys
+  }
+  if (kind === 'graph') {
+    const requested = patch.graphData ?? graphData
+    next.graphData = Object.values(graphPresets).find(graph =>
+      graph === requested || JSON.stringify(graph) === JSON.stringify(requested),
+    ) ?? requested
+    next.graphStartNode = patch.graphStartNode ?? graphStartNode
+    if (id === 'a-star') next.graphGoal = patch.graphGoal ?? graphGoal
+  }
+  if (kind === 'strings' || kind === 'expression') next.dpString1 = patch.dpString1 ?? dpString1
+  if (kind === 'strings') next.dpString2 = patch.dpString2 ?? dpString2
+  if (kind === 'search' || kind === 'number') next.recursionN = patch.recursionN ?? recursionN
+  if (kind === 'sort') next.sortOrder = patch.sortOrder ?? sortOrder
+  return next
 }
 
 function buildSteps(algo: AlgorithmMeta, state: Inputs) {
@@ -420,12 +434,13 @@ export const useAlgorithmStore = create<AlgorithmState>((set, get) => {
       const state = get()
       const algo = state.selectedAlgo
       if (!algo || !hasInput(algo.id)) return false
-      const inputs = pickInputs(state, patch)
+      const inputs = pickInputs(algo.id, state, patch)
       if (inputError(algo.id, inputs)) return false
       stopTimer()
       const steps = buildSteps(algo, inputs)
       try {
         localStorage.setItem(storageKey(algo.id), JSON.stringify(inputs))
+        inMemory.delete(algo.id)
       } catch {
         inMemory.set(algo.id, inputs)
       }

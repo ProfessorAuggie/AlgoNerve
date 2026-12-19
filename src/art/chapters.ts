@@ -2,10 +2,10 @@
 export const illustrationDefs = `<svg width="0" height="0" aria-hidden="true" style="position:absolute">
   <defs>
     <pattern id="lab-lines" width="5" height="5" patternUnits="userSpaceOnUse">
-      <path d="M-1 1l2-2M0 5l5-5M4 6l2-2" stroke="var(--art-outline)" opacity=".56" stroke-width="1"/>
+      <path d="M-1 1l2-2M0 5l5-5M4 6l2-2" stroke="#18234a" opacity=".56" stroke-width="1"/>
     </pattern>
     <pattern id="lab-fine-lines" width="3.5" height="3.5" patternUnits="userSpaceOnUse">
-      <path d="M0 3.5L3.5 0" stroke="var(--art-outline)" opacity=".6" stroke-width=".85"/>
+      <path d="M0 3.5L3.5 0" stroke="#18234a" opacity=".6" stroke-width=".85"/>
     </pattern>
   </defs>
 </svg>`;
@@ -23,8 +23,8 @@ function block(x:number, y:number, w:number, h:number, accent = false, label = "
 }
 
 const line = (d:string, dashed = false) =>
-  `<path fill="none" d="${d}" ${dashed ? 'stroke-dasharray="3 5"' : ""}/>`;
-const node = (x:number, y:number, accent = false, r = 10) => `<g class="${paint(accent)}">
+  `<path class="connector" fill="none" d="${d}" ${dashed ? 'stroke-dasharray="3 5"' : ""}/>`;
+const node = (x:number, y:number, accent = false, r = 10) => `<g class="${accent ? 'is-accent' : 'is-teal'}">
   <circle cx="${x + 1}" cy="${y + 3}" r="${r}" fill="var(--side)"/>
   <circle cx="${x}" cy="${y}" r="${r}" fill="var(--face)"/></g>`;
 const repeat = (n:number, fn:(index:number)=>string) => Array.from({ length: n }, (_, i) => fn(i)).join("");

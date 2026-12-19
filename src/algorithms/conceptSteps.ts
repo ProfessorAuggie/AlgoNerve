@@ -401,10 +401,10 @@ export function generatePriorityQueueSteps(arr: number[]): Step[] {
 
   for (let i = 0; i < values.length; i++) {
     const val = values[i];
-    elements.push(val);
-    // Sort descending
-    elements.sort((a, b) => b - a);
-    const activeIdx = elements.lastIndexOf(val);
+    // Insert after equal priorities to preserve arrival order.
+    const lower = elements.findIndex(value => value < val);
+    const activeIdx = lower < 0 ? elements.length : lower;
+    elements.splice(activeIdx, 0, val);
     steps.push(createStep(stepId++, 'enqueue', `Insert ${val} with priority. Queue maintains descending order.`, 2, {
       type: 'queue',
       elements: [...elements],
@@ -737,13 +737,13 @@ export function generateTreeIsomorphismSteps(treeValues: number[]): Step[] {
     visited: ['node_40']
   } as TreePayload));
 
-  steps.push(createStep(stepId++, 'compare', 'Check left child 20 and right child 60 match on both structures.', 4, {
+  steps.push(createStep(stepId++, 'compare', 'Swap the branches at the root. The left child 20 matches the other tree’s right child, and 60 matches its left child.', 5, {
     root: cloneTree(root),
     current: 'node_20',
     visited: ['node_40', 'node_20', 'node_60']
   } as TreePayload));
 
-  steps.push(createStep(stepId, 'done', 'Subtree structural mappings match. Trees are isomorphic.', 4, {
+  steps.push(createStep(stepId, 'done', 'Both pairs of subtrees match after the swap. The trees are isomorphic.', 6, {
     root: cloneTree(root),
     current: null,
     visited: ['node_40', 'node_20', 'node_60'],

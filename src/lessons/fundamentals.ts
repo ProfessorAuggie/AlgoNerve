@@ -3,6 +3,7 @@ import type { Guides } from './types'
 export const fundamentals: Guides = {
   // Sorting
   'tim-sort': {
+    lines: [3, 4, 5, 7, 9],
     steps: [
       ['Find a run', 'Read until the direction changes. The first three values strictly decrease. Use a tiny minimum run length of three for this example.',
         { Input: [6, 3, 1, 2, 5, 4] }, { Input: [0, 1, 2] }],
@@ -18,6 +19,7 @@ export const fundamentals: Guides = {
     quiz: ['Why stop a decreasing run when two keys tie?', 'To preserve their order when reversing', 'To skip duplicate keys', 'To split the array exactly in half', 'Reversing a run containing equal keys would reverse their relative order and break stability.'],
   },
   introsort: {
+    lines: [9, 6, 5, 5, 8],
     steps: [
       ['Set a depth budget', 'Start with quicksort. Imagine one partition remains in our budget and only partitions of size two or less use insertion sort.',
         { Array: [5, 3, 4, 1, 2], Budget: [1] }, { Array: [4] }],
@@ -33,6 +35,7 @@ export const fundamentals: Guides = {
     quiz: ['What handles a large partition when the depth budget runs out?', 'Heapsort', 'Another quicksort partition', 'A linear search', 'Heapsort bounds the remaining work even when repeated pivot choices are poor.'],
   },
   'cycle-sort': {
+    lines: [4, 8, 8, 9],
     steps: [
       ['Count smaller values', 'Hold 3 from index 0. Two smaller values follow it, so its final position is index 2.',
         { Array: [3, 1, 2, 4], Held: [3] }, { Array: [1, 2] }],
@@ -46,6 +49,7 @@ export const fundamentals: Guides = {
     quiz: ['Where does 7 belong among the distinct keys 7, 2, 9, 4 using zero-based indices?', 'Index 2', 'Index 1', 'Index 3', 'Two keys are smaller than 7, so they occupy indices 0 and 1.'],
   },
   'comb-sort': {
+    lines: [4, 8, 4, 6, 3],
     steps: [
       ['Start far apart', 'Divide length 5 by 1.3 and round down to get gap 3. Compare positions three apart so small values can move left quickly.',
         { Array: [8, 4, 2, 5, 1], Gap: [3] }, { Array: [0, 3] }],
@@ -63,6 +67,7 @@ export const fundamentals: Guides = {
 
   // Recursion
   'binary-search-recursive': {
+    lines: [3, 6, 7, 4],
     steps: [
       ['Choose the middle', 'Find 12 in this sorted array. The first call covers indices 0 through 6 and checks the middle at index 3.',
         { Array: [2, 4, 7, 9, 12, 15, 18], Bounds: [0, 6] }, { Array: [3] }],
@@ -76,6 +81,7 @@ export const fundamentals: Guides = {
     quiz: ['A recursive search has inclusive bounds 5 and 4. What happens?', 'Return no match', 'Search index 5', 'Swap the bounds', 'The lower bound has passed the upper bound, leaving an empty interval.'],
   },
   'tree-traversals-recursive': {
+    lines: [1, 4, 5, 6],
     steps: [
       ['Enter the root', 'Node B has left child A and right child C. A recursive call can record its node on entry, between child calls or just before return.',
         { Root: ['B'], Children: ['A', 'C'] }, { Root: [0] }],
@@ -91,6 +97,7 @@ export const fundamentals: Guides = {
 
   // Backtracking
   'word-search': {
+    lines: [9, 5, 2, 3],
     steps: [
       ['Start with C', 'Spell CAT using horizontal or vertical neighbors. Start in the upper left and mark C as used on this path.',
         { Top: ['C', 'A', 'R'], Bottom: ['A', 'T', 'S'] }, { Top: [0] }],
@@ -104,6 +111,7 @@ export const fundamentals: Guides = {
     quiz: ['Why clear a failed path’s visited marks?', 'Other paths may need those cells', 'To erase the target word', 'To allow diagonal steps', 'The restriction on revisiting a cell applies only to the current path.'],
   },
   'knights-tour': {
+    lines: [9, 4, 5, 7, 8],
     steps: [
       ['Test a small board', 'Can a knight visit all nine squares of a 3 × 3 board exactly once? Put move 1 in the upper left corner.',
         { Top: [1, '·', '·'], Middle: ['·', '·', '·'], Bottom: ['·', '·', '·'] }, { Top: [0] }],
@@ -119,6 +127,7 @@ export const fundamentals: Guides = {
     quiz: ['What should the solver do when stuck before visiting every square?', 'Unmark the last move and try another branch', 'Revisit the first square', 'Report a complete tour', 'Backtracking frees the last square while keeping earlier choices intact.'],
   },
   'hamiltonian-path': {
+    lines: [3, 7, 8, 10],
     steps: [
       ['List the edges', 'Start at A in an undirected graph. A path must use every vertex exactly once. B has just one neighbor, A.',
         { Edges: ['A–B', 'A–C', 'C–D'], Path: ['A'] }, { Edges: [0] }],
@@ -132,6 +141,7 @@ export const fundamentals: Guides = {
     quiz: ['Where must a vertex with just one neighbor appear in a Hamiltonian path of four vertices?', 'At an endpoint', 'In the middle', 'Twice in the path', 'An interior vertex needs two distinct path neighbors.'],
   },
   'combination-sum': {
+    lines: [8, 7, 4, 9],
     steps: [
       ['Allow repeats', 'Make 7 from 2, 3 and 7. Keep choices in nondecreasing order so different orders count only once.',
         { Choices: [2, 3, 7], Remaining: [7] }, { Choices: [0] }],
@@ -145,6 +155,7 @@ export const fundamentals: Guides = {
     quiz: ['Why skip 3, 2, 2 after finding 2, 2, 3?', 'They are the same combination', 'Repeats are forbidden', 'The first sum exceeds 7', 'A nondecreasing path gives each combination a single ordering.'],
   },
   'subset-generation': {
+    lines: [1, 5, 6, 3],
     steps: [
       ['Make binary choices', 'For each element decide whether to leave it out or take it. Stop after deciding on both A and B.',
         { Input: ['A', 'B'], Choices: ['?', '?'] }, { Choices: [0] }],
@@ -158,6 +169,7 @@ export const fundamentals: Guides = {
     quiz: ['How many subsets does a set of three elements have?', '8', '6', '3', 'Each of three independent include-or-skip choices doubles the count, giving 2 × 2 × 2 = 8.'],
   },
   'permutations-backtracking': {
+    lines: [5, 6, 5, 3],
     steps: [
       ['Fix one position', 'Choose the first letter of a three-letter ordering. Start with A and reserve B and C for the two open positions.',
         { Order: ['A', '·', '·'], Unused: ['B', 'C'] }, { Order: [0] }],
@@ -171,6 +183,7 @@ export const fundamentals: Guides = {
     quiz: ['How many permutations of four distinct letters begin with A?', '6', '4', '24', 'Fixing A leaves three letters to arrange in 3 × 2 × 1 ways.'],
   },
   'generate-parentheses': {
+    lines: [6, 6, 8, 8],
     steps: [
       ['Open the first pair', 'Build two pairs. A closing parenthesis is legal only when an earlier opening parenthesis is still unmatched.',
         { Prefix: ['('], Unmatched: [1] }, { Prefix: [0] }],
@@ -186,6 +199,7 @@ export const fundamentals: Guides = {
 
   // Stack algorithms
   'balanced-parentheses': {
+    lines: [2, 4, 7, 9],
     steps: [
       ['Scan left to right', 'Check whether the brackets nest. Push each opening symbol so that the most recent one sits on top at the right.',
         { Input: ['(', '[', ']', ')'], Stack: ['('] }, { Input: [0] }],
@@ -199,6 +213,7 @@ export const fundamentals: Guides = {
     quiz: ['After reading ( followed by [, which closing symbol is legal next?', ']', ')', '}', 'The square bracket opened most recently and must close first.'],
   },
   'next-greater-element': {
+    lines: [2, 7, 6, 6],
     steps: [
       ['Keep unresolved indices', 'For each value find the first strictly larger value to its right. Push index 0. No value has an answer yet.',
         { Input: [4, 2, 3, 6], Indices: [0], Answers: ['?', '?', '?', '?'] }, { Input: [0] }],
@@ -212,6 +227,7 @@ export const fundamentals: Guides = {
     quiz: ['In [4, 2, 3, 6], what is the next greater value for 2?', '3', '6', '4', 'Scanning right, 3 is the first larger value.'],
   },
   'previous-greater-element': {
+    lines: [2, 5, 4, 3],
     steps: [
       ['Look behind', 'Find the nearest strictly larger value on the left. The first 5 has no predecessor. Push it as a candidate.',
         { Input: [5, 2, 4, 4], Stack: [5], Answers: ['–'] }, { Input: [0] }],
@@ -225,6 +241,7 @@ export const fundamentals: Guides = {
     quiz: ['What is the previous strictly greater value for the last 4 in [5, 2, 4, 4]?', '5', '4', '2', 'Skip the equal 4 and the smaller 2. The 5 is the closest qualifying predecessor.'],
   },
   'stock-span': {
+    lines: [6, 5, 3, 4, 6],
     steps: [
       ['Start a span', 'A span counts consecutive days ending today with price at most today’s. Day 1 has span 1. Keep days with higher prices on the stack.',
         { Prices: [90, 60, 60, 75, 100], Days: [1], Spans: [1] }, { Prices: [0] }],
@@ -240,6 +257,7 @@ export const fundamentals: Guides = {
     quiz: ['For prices [90, 60, 60, 75, 100], what span ends at 75?', '3', '2', '4', 'Both days priced at 60 and the day priced at 75 count. The 90 stops the span.'],
   },
   'largest-rectangle-histogram': {
+    lines: [10, 5, 8, 9],
     steps: [
       ['Keep rising heights', 'Each bar is one unit wide. Stack the indices of heights 2, 4 and 5. Their right boundaries are still unknown.',
         { Heights: [2, 4, 5, 1], Indices: [0, 1, 2] }, { Heights: [0, 1, 2] }],
@@ -253,6 +271,7 @@ export const fundamentals: Guides = {
     quiz: ['How wide can a height-4 rectangle be under [2, 4, 5, 1]?', '2', '1', '3', 'Only the two central bars reach height 4, and they are adjacent.'],
   },
   'min-stack': {
+    lines: [3, 4, 4, 6],
     steps: [
       ['Cache a minimum', 'Store each pushed value alongside the smallest value seen up to its position. The first 5 is its own minimum.',
         { Values: [5], Minimum: [5] }, { Minimum: [0] }],
@@ -266,6 +285,7 @@ export const fundamentals: Guides = {
     quiz: ['Push 5, 2, 2, 7 onto a min stack and pop twice. What minimum remains?', '2', '5', '7', 'One copy of 2 remains, and its cached minimum is still available.'],
   },
   'infix-to-postfix': {
+    lines: [2, 7, 8, 10],
     steps: [
       ['Emit operands', 'Convert A + B × C to postfix. Write A and B directly to the output. Hold the plus sign on the operator stack.',
         { Input: ['A', '+', 'B', '×', 'C'], Stack: ['+'], Output: ['A', 'B'] }, { Input: [0, 1, 2] }],
@@ -279,6 +299,7 @@ export const fundamentals: Guides = {
     quiz: ['Which postfix expression represents A + B × C?', 'A B C × +', 'A B + C ×', 'A B C + ×', 'B C × computes the product before the final addition.'],
   },
   'prefix-conversion': {
+    lines: [1, 5, 4, 6],
     steps: [
       ['Read in reverse', 'To convert A + B × C to prefix, reverse the tokens. Parentheses would also exchange directions.',
         { Input: ['A', '+', 'B', '×', 'C'], Reversed: ['C', '×', 'B', '+', 'A'] }, { Reversed: [0, 1, 2] }],
@@ -292,6 +313,7 @@ export const fundamentals: Guides = {
     quiz: ['Which prefix expression represents A + B × C?', '+ A × B C', '× + A B C', '+ × A B C', 'The outer operation is addition with A on the left and the product of B and C on the right.'],
   },
   'monotonic-stack': {
+    lines: [3, 4, 3, 4],
     steps: [
       ['Choose a strict order', 'Keep values increasing from bottom to top. The first two inputs already satisfy this rule.',
         { Input: [2, 6, 4, 4, 1], Stack: [2, 6] }, { Stack: [0, 1] }],
@@ -307,6 +329,7 @@ export const fundamentals: Guides = {
 
   // Queues
   'sliding-window-maximum': {
+    lines: [7, 6, 4, 6],
     steps: [
       ['Keep useful indices', 'Find each width-3 maximum. Keep indices in a deque with values decreasing from front to back. Begin with index 0.',
         { Input: [5, 1, 3, 2, 6], Deque: [0] }, { Input: [0] }],
@@ -320,6 +343,7 @@ export const fundamentals: Guides = {
     quiz: ['For [5, 1, 3, 2, 6] and width 3, what is the second window’s maximum?', '3', '5', '6', 'The second window covers [1, 3, 2]. The 5 has expired and the 6 has yet to enter.'],
   },
   'first-negative-integer': {
+    lines: [5, 4, 7, 5],
     steps: [
       ['Enqueue negative indices', 'Slide a window of three over this array. Record only indices of negative entries. The first window has two, and index 0 is earliest.',
         { Input: [-4, -2, 3, 7, 5, -1], Queue: [0, 1], Output: [-4] }, { Input: [0, 1, 2] }],
@@ -333,6 +357,7 @@ export const fundamentals: Guides = {
     quiz: ['Why queue indices when finding the first negative in a sliding window?', 'To detect expired occurrences', 'To sort negative values', 'To find the smallest number', 'Indices preserve arrival order and show when each occurrence falls outside the window, even for duplicates.'],
   },
   'deque-operations': {
+    lines: [4, 5, 17, 8, 20],
     steps: [
       ['Set both ends', 'Create a doubly linked deque with one node B. Both end pointers refer to B, whose previous and next links are empty.',
         { Deque: ['B'], Front: ['B'], Back: ['B'] }, { Deque: [0] }],
@@ -350,6 +375,7 @@ export const fundamentals: Guides = {
 
   // Linked lists
   'reverse-linked-list': {
+    lines: [1, 4, 5, 8],
     steps: [
       ['Keep two chains', 'Begin with previous set to null and current at A. The reversed chain starts empty. Read each row from head to tail.',
         { Remaining: ['A', 'B', 'C'], Reversed: ['∅'] }, { Remaining: [0] }],
@@ -363,6 +389,7 @@ export const fundamentals: Guides = {
     quiz: ['Why save B before changing A.next in A → B → C?', 'To keep access to the remaining chain', 'To copy every node', 'To find the previous node', 'Overwriting the only link to B would lose the unprocessed suffix.'],
   },
   'reverse-k-groups': {
+    lines: [4, 9, 11, 11],
     steps: [
       ['Check a full group', 'Reverse groups of two. Before changing links, look ahead far enough to verify that the group contains two nodes.',
         { List: [1, 2, 3, 4, 5], Group: [2] }, { List: [0, 1] }],
@@ -376,6 +403,7 @@ export const fundamentals: Guides = {
     quiz: ['Reverse [1, 2, 3, 4, 5] in full groups of two. Which node is last?', '5', '4', '3', 'The final group contains only 5, so its links stay unchanged.'],
   },
   'detect-cycle-linked-list': {
+    lines: [1, 4, 4, 5],
     steps: [
       ['Set two speeds', 'The chain runs A to B to C to D, then D points back to B. Start both pointers at A and compare only after moving.',
         { Chain: ['A', 'B', 'C', 'D', '↩ B'], Slow: ['A'], Fast: ['A'] }, { Chain: [0] }],
@@ -389,6 +417,7 @@ export const fundamentals: Guides = {
     quiz: ['In A → B → C → D → B, where do one-step and two-step pointers starting at A first meet after moving?', 'D', 'B', 'C', 'Their successive positions are (B, C), (C, B) and (D, D).'],
   },
   'find-middle-linked-list': {
+    lines: [1, 4, 4, 5],
     steps: [
       ['Start at the head', 'Use slow and fast pointers to find the middle without counting nodes. Both start at the first node.',
         { List: [1, 2, 3, 4, 5, 6], Slow: [1], Fast: [1] }, { List: [0] }],
@@ -402,6 +431,7 @@ export const fundamentals: Guides = {
     quiz: ['Which node is the second middle of [1, 2, 3, 4, 5, 6]?', '4', '3', '5', 'The two middle positions are 3 and 4. Three slow steps from the head reach 4.'],
   },
   'merge-linked-lists': {
+    lines: [4, 5, 4, 9],
     steps: [
       ['Compare the heads', 'Both input chains are sorted. Start an output tail at a dummy node. Only the heads 1 and 2 can be next.',
         { Left: [1, 4, 6], Right: [2, 4, 7] }, { Left: [0], Right: [0] }],
@@ -415,6 +445,7 @@ export const fundamentals: Guides = {
     quiz: ['When merging [1, 4, 6] and [2, 4, 7], what follows the first 4?', 'The other 4', '6', '7', 'Both occurrences belong in the merged result and precede every larger remaining key.'],
   },
   'palindrome-linked-list': {
+    lines: [4, 6, 8, 10],
     steps: [
       ['Locate the midpoint', 'Check whether the values read the same in both directions. A slow pointer reaches the central 9 while a fast pointer reaches the last 2.',
         { List: [2, 5, 9, 5, 2] }, { List: [2, 4] }],
@@ -429,6 +460,7 @@ export const fundamentals: Guides = {
   },
 
   'remove-nth-node': {
+    lines: [1, 5, 8, 9],
     steps: [
       ['Add a dummy node', 'Delete the second node from the end. Put a dummy D before the head so even removing the first real node uses the same operation.',
         { Chain: ['D', 1, 2, 3, 4, 5], Slow: ['D'], Fast: ['D'] }, { Chain: [0] }],
@@ -442,6 +474,7 @@ export const fundamentals: Guides = {
     quiz: ['To delete the second node from the end of [1, 2, 3, 4, 5], whose next pointer changes?', 'Node 3', 'Node 4', 'Node 2', 'Node 3 must skip 4 and point straight to 5.'],
   },
   'intersection-point-linked-list': {
+    lines: [1, 2, 3, 5],
     steps: [
       ['Find a shared node', 'These chains use the same X and Y nodes. Compare pointer identity. Two distinct nodes holding equal values would be insufficient.',
         { First: ['A', 'B', 'X', 'Y'], Second: ['C', 'X', 'Y'] }, { First: [0], Second: [0] }],
@@ -455,6 +488,7 @@ export const fundamentals: Guides = {
     quiz: ['What proves that two singly linked lists intersect?', 'Both pointers refer to the same node', 'Both lists contain the same value', 'The list lengths are equal', 'An intersection shares the node itself and therefore every subsequent next link.'],
   },
   'flatten-linked-list': {
+    lines: [1, 7, 3, 6],
     steps: [
       ['Choose depth-first order', 'A leads to B and C. B has a child chain D to E, and D has child F. Visit each child chain before the next sibling.',
         { Main: ['A', 'B', 'C'], 'B child': ['D', 'E'], 'D child': ['F'] }, { Main: [1] }],
@@ -468,6 +502,7 @@ export const fundamentals: Guides = {
     quiz: ['In depth-first flattening, B has child D and next sibling C. Who follows B?', 'D', 'C', 'The original head', 'The child chain is inserted between B and its old next sibling.'],
   },
   'lru-cache': {
+    lines: [11, 3, 9, 11],
     steps: [
       ['Fill two slots', 'Insert A and then B into a capacity-two cache. A map points to list nodes. Keep the most recently used node first.',
         { Recency: ['B', 'A'], Keys: ['A', 'B'] }, { Recency: [0] }],
@@ -483,6 +518,7 @@ export const fundamentals: Guides = {
 
   // Binary trees
   'tree-inorder': {
+    lines: [3, 4, 4, 5],
     steps: [
       ['Descend left', 'The root is 4. Its children are 2 and 6, and 2 has children 1 and 3. Inorder explores the left subtree before recording its parent.',
         { Root: [4], Children: [2, 6], 'Under 2': [1, 3] }, { Children: [0], 'Under 2': [0] }],
@@ -496,6 +532,7 @@ export const fundamentals: Guides = {
     quiz: ['When does inorder record a node?', 'Between its left and right subtrees', 'Before both subtrees', 'After both subtrees', 'Inorder visits left, then the current node, then right.'],
   },
   'tree-preorder': {
+    lines: [3, 4, 3, 5],
     steps: [
       ['Record on entry', 'Start at 4 with children 2 and 6. Node 2 has children 1 and 3. Preorder records the current node immediately, so 4 comes first.',
         { Root: [4], Children: [2, 6], 'Under 2': [1, 3] }, { Root: [0] }],
@@ -509,6 +546,7 @@ export const fundamentals: Guides = {
     quiz: ['Root 4 has children 2 and 6, and 2 has left child 1. How does preorder begin?', '4, 2, 1', '4, 2, 6', '1, 2, 4', 'Preorder records each parent on entry, then finishes its left subtree before visiting its right subtree.'],
   },
   'tree-postorder': {
+    lines: [3, 5, 5, 5],
     steps: [
       ['Defer the parent', 'Root 4 has children 2 and 6. Node 2 has children 1 and 3. Postorder delays recording a parent until both child calls return.',
         { Root: [4], Children: [2, 6], 'Under 2': [1, 3] }, { 'Under 2': [0] }],
@@ -522,6 +560,7 @@ export const fundamentals: Guides = {
     quiz: ['A node 2 has left leaf 1 and right leaf 3. What is its postorder sequence?', '1, 3, 2', '2, 1, 3', '1, 2, 3', 'Both leaves finish before their parent, with the left leaf first.'],
   },
   'tree-levelorder': {
+    lines: [1, 4, 5, 6, 4],
     steps: [
       ['Seed a queue', 'Root A has children B and C. B has children D and E while C has child F. Put A in a first-in, first-out queue.',
         { Root: ['A'], Children: ['B', 'C'], Leaves: ['D', 'E', 'F'] }, { Root: [0] }],
@@ -537,6 +576,7 @@ export const fundamentals: Guides = {
     quiz: ['A root has children B and C. B has child D. After B, does level order visit C or D?', 'C', 'D', 'The root again', 'C is already waiting in the queue before D is added, keeping visits level by level.'],
   },
   'tree-zigzag': {
+    lines: [2, 8, 12, 11],
     steps: [
       ['Set the first direction', 'Read A from left to right. Its children are B and C. Their children are D, E and F, G respectively.',
         { Root: ['A'], Children: ['B', 'C'], Leaves: ['D', 'E', 'F', 'G'] }, { Root: [0] }],
@@ -551,6 +591,7 @@ export const fundamentals: Guides = {
   },
 
   'tree-height': {
+    lines: [2, 5, 3, 5],
     steps: [
       ['Choose a unit', 'Count nodes on the longest downward path. A has children B and C. B has child D. An empty subtree has height zero.',
         { Root: ['A'], Children: ['B', 'C'], 'Under B': ['D'] }, { 'Under B': [0] }],
@@ -564,6 +605,7 @@ export const fundamentals: Guides = {
     quiz: ['Measured in nodes, what is a root’s height if its child heights are 2 and 1?', '3', '4', '2', 'A downward path can use only one child, so add 1 to the larger child height.'],
   },
   'tree-max-path-sum': {
+    lines: [1, 6, 7, 6],
     steps: [
       ['Allow any endpoints', 'Root −10 has children 9 and 20. Node 20 has children 15 and 7. Find the highest sum along a nonempty simple path.',
         { Root: [-10], Children: [9, 20], 'Under 20': [15, 7] }, { Children: [1] }],
@@ -577,6 +619,7 @@ export const fundamentals: Guides = {
     quiz: ['Node 20 has leaf children 15 and 7. What gain can it send to its parent?', '35', '42', '27', 'A single path through the parent can extend through just one child of 20. The stronger arm adds 15.'],
   },
   'tree-boundary': {
+    lines: [2, 5, 7, 10],
     steps: [
       ['Start at the root', 'Walk the boundary counterclockwise. A has children B and C. B has leaves D and E, and C has leaves F and G.',
         { Root: ['A'], Children: ['B', 'C'], Leaves: ['D', 'E', 'F', 'G'] }, { Root: [0] }],
@@ -590,6 +633,7 @@ export const fundamentals: Guides = {
     quiz: ['Why do the side passes of boundary traversal skip leaves?', 'The leaf pass already includes them', 'Leaves lie outside the tree', 'Leaves have no values', 'Collecting leaves separately keeps the two corner leaves from appearing twice.'],
   },
   'tree-vertical': {
+    lines: [2, 6, 5, 9],
     steps: [
       ['Set horizontal coordinates', 'Give root A column 0. Each left edge subtracts one and each right edge adds one. Assign B and C their columns.',
         { Nodes: ['B', 'A', 'C'], Column: [-1, 0, 1] }, { Column: [0, 2] }],
@@ -605,6 +649,7 @@ export const fundamentals: Guides = {
 
   // Binary search trees
   'bst-delete': {
+    lines: [8, 9, 9, 10],
     steps: [
       ['Identify two children', 'Delete 8. The left subtree starts at 4 and the right at 12. Node 12 has children 10 and 14. Both subtrees must survive.',
         { Root: [8], Children: [4, 12], 'Under 12': [10, 14] }, { Root: [0] }],
@@ -618,6 +663,7 @@ export const fundamentals: Guides = {
     quiz: ['A BST root 8 has right child 12 whose leftmost descendant is 10. Which key is the inorder successor of 8?', '10', '12', '4', 'The successor is the smallest key in the right subtree.'],
   },
   'bst-search': {
+    lines: [3, 4, 3, 3],
     steps: [
       ['Compare at the root', 'Find 6. Root 8 has children 4 and 12. Since 6 is smaller than 8, every key in the right subtree can be skipped.',
         { Root: [8], Children: [4, 12], 'Under 4': [2, 6] }, { Root: [0] }],
@@ -631,6 +677,7 @@ export const fundamentals: Guides = {
     quiz: ['Searching for 6 at a BST node with key 4, which link should you follow?', 'Right', 'Left', 'Return the current node', 'The target exceeds the node key. Every key in the left subtree is smaller than 4.'],
   },
   'validate-bst': {
+    lines: [7, 5, 6, 4],
     steps: [
       ['Start with open bounds', 'Root 8 has children 4 and 12. Node 12 has a left child 6. Check the entire subtree rule with strict bounds.',
         { Root: [8], Children: [4, 12], 'Under 12': [6] }, { Root: [0] }],
@@ -644,6 +691,7 @@ export const fundamentals: Guides = {
     quiz: ['Root 8 has right child 12 whose left child is 6. Which rule fails?', 'Every key right of 8 must exceed 8', 'A right child must be a leaf', 'Every left child must exceed its parent', 'The ancestor’s lower bound applies to all descendants in its right subtree.'],
   },
   'kth-smallest-bst': {
+    lines: [5, 7, 6, 8],
     steps: [
       ['Use sorted traversal', 'Find the third smallest key. Root 8 has children 4 and 12. Node 4 has children 2 and 6. Descend left before counting a node.',
         { Root: [8], Children: [4, 12], 'Under 4': [2, 6] }, { 'Under 4': [0] }],
@@ -657,6 +705,7 @@ export const fundamentals: Guides = {
     quiz: ['Which traversal gives ranks in increasing order in a BST with distinct keys?', 'Inorder', 'Preorder', 'Level order', 'Inorder places every smaller left key before the parent and every larger right key after it.'],
   },
   'bst-floor-ceil': {
+    lines: [2, 8, 6, 9],
     steps: [
       ['Bracket the target', 'Find the floor and ceiling of 7. The floor is the largest available key at most 7. The ceiling is the smallest key at least 7.',
         { Root: [8], Children: [4, 12], 'Under 4': [2, 6] }, { Root: [0] }],
@@ -670,6 +719,7 @@ export const fundamentals: Guides = {
     quiz: ['Among keys 2, 4, 6, 8 and 12, what is the ceiling of 7?', '8', '6', '12', 'The smallest key at least 7 is 8.'],
   },
   'bst-range-queries': {
+    lines: [1, 3, 4, 5],
     steps: [
       ['Set inclusive bounds', 'Report keys from 6 through 12 in ascending order. Root 8 lies inside the interval, but visit its left subtree first.',
         { Root: [8], Children: [4, 12], 'Under 4': [2, 6] }, { Children: [0] }],
@@ -685,6 +735,7 @@ export const fundamentals: Guides = {
 
   // Balanced trees
   'splay-tree': {
+    lines: [2, 7, 8, 12],
     steps: [
       ['Find a deep key', 'Search for 10 below root 30 and its left child 20. Both edges go left. Splaying will bring the accessed node to the root.',
         { Root: [30], 'Left of 30': [20], 'Left of 20': [10] }, { 'Left of 20': [0] }],
@@ -698,6 +749,7 @@ export const fundamentals: Guides = {
     quiz: ['A target and its parent are both left children. Which splay step applies?', 'Zig-zig', 'Zig-zag', 'A single zig', 'Two edges in the same direction call for rotations at the grandparent and then the parent.'],
   },
   treap: {
+    lines: [4, 1, 8, 6],
     steps: [
       ['Use two orderings', 'Store keys in binary search order and random priorities in max-heap order. Each tile shows a key and its priority. Insert key 30 with priority 90.',
         { Root: ['40 / 60'], Left: ['20 / 30'], New: ['30 / 90'] }, { New: [0] }],
@@ -711,6 +763,7 @@ export const fundamentals: Guides = {
     quiz: ['In a max-heap treap with key/priority pairs 40/60, 20/30 and 30/90, which key is the root?', '30', '40', '20', 'Key 30 has the highest priority, 90. Keys determine the search order while priorities determine which node rises.'],
   },
   'b-plus-tree': {
+    lines: [1, 3, 7, 14],
     steps: [
       ['Route to a leaf', 'Each leaf holds up to three keys. A separator gives the smallest key of its right child. Insert 15 by following the left link at 30.',
         { Root: [30], Left: [5, 10, 20], Right: [30, 40] }, { Left: [0, 1, 2] }],

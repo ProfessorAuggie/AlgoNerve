@@ -251,7 +251,7 @@ export function generateRatInAMazeSteps(): Step[] {
   steps.push({
     id: stepId++,
     action: 'init',
-    description: 'Initialize Rat in a Maze solver. Rat starts at [0,0], Cheese is at [4,4].',
+    description: `Start at [Row 1, Col 1]. The cheese is at [Row ${n}, Col ${n}].`,
     codeLine: 1,
     payload: {
       grid: grid.map(r => [...r]),
@@ -308,15 +308,17 @@ export function generateRatInAMazeSteps(): Step[] {
       const nextR = r + dir.dr;
       const nextC = c + dir.dc;
 
+      const outside = nextR < 0 || nextR >= n || nextC < 0 || nextC >= n;
       steps.push({
         id: stepId++,
         action: 'check-cell',
-        description: `Check if moving ${dir.name} to [Row ${nextR + 1}, Col ${nextC + 1}] is valid.`,
+        description: outside ? `Moving ${dir.name} leaves the maze. Skip this direction.`
+          : `Check if moving ${dir.name} to [Row ${nextR + 1}, Col ${nextC + 1}] is valid.`,
         codeLine: 5,
         payload: {
           grid: grid.map(row => [...row]),
-          row: nextR,
-          col: nextC
+          row: outside ? r : nextR,
+          col: outside ? c : nextC
         } as BacktrackingPayload
       });
 

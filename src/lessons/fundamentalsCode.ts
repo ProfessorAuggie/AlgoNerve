@@ -234,7 +234,18 @@ popFront():
   else: back = null
   old.next = null
   return old
-# For back operations swap front/back and prev/next.`,
+pushBack(node):
+  node.prev, node.next = back, null
+  if back: back.next = node
+  else: front = node
+  back = node
+popBack():
+  if back == null: return none
+  old, back = back, back.prev
+  if back: back.next = null
+  else: front = null
+  old.prev = null
+  return old`,
 
   'reverse-linked-list': `previous = null
 current = head
@@ -495,5 +506,12 @@ leaf.next = right
 separator = right.firstKey
 insertIntoParent(leaf, separator, right)
 split overflowing ancestors up to the root
-if the root splits: create a new root`,
+if the root splits: create a new root
+rangeScan(low, high):
+  leaf = descendToLeaf(root, low)
+  while leaf:
+    for key in leaf.keys:
+      if key > high: return
+      if key >= low: emit(key)
+    leaf = leaf.next`,
 }

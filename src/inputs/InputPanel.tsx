@@ -88,7 +88,7 @@ function Editor({ id, onApply }: Props & { id: string }) {
             <label htmlFor="input-values">{isTree ? 'Insertion order' : 'Input values'}</label>
             <button type="button" onClick={shuffle}><Shuffle size={14} />Randomize</button>
           </div>
-          <input id="input-values" value={list} onChange={event => setList(event.target.value)}
+          <input data-initial-focus id="input-values" value={list} onChange={event => setList(event.target.value)}
             maxLength={100} spellCheck={false} aria-describedby="input-hint" />
           <small id="input-hint">
             Enter {min === max ? min : `${min}–${max}`} {isTree && 'distinct '}integers from 1 to {isTree ? 99 : 100}, separated by commas.
@@ -102,7 +102,7 @@ function Editor({ id, onApply }: Props & { id: string }) {
           <div className="input-editor__options">
             {(['asc', 'desc'] as const).map(key =>
               <button key={key} type="button" aria-pressed={order === key}
-                onClick={() => setOrder(key)}>{key === 'asc' ? 'Ascending' : 'Descending'}</button>,
+                onClick={() => {setOrder(key); setError('')}}>{key === 'asc' ? 'Ascending' : 'Descending'}</button>,
             )}
           </div>
         </fieldset>
@@ -110,7 +110,7 @@ function Editor({ id, onApply }: Props & { id: string }) {
       {(kind === 'search' || kind === 'number') && (
         <label>
           {kind === 'search' ? 'Search target' : label}
-          <input type="number" min={low} max={high} value={number}
+          <input data-initial-focus={kind === 'number' || undefined} type="number" min={low} max={high} value={number}
             onChange={event => setNumber(event.target.value)} />
           {kind === 'number' && <small>Enter a whole number from {low} to {high}.</small>}
         </label>
@@ -118,16 +118,16 @@ function Editor({ id, onApply }: Props & { id: string }) {
       {kind === 'strings' && (
         <div>
           <div className="input-editor__row">
-            <label>First string<input value={first} onChange={event => setFirst(event.target.value)} /></label>
+            <label>First string<input data-initial-focus value={first} onChange={event => setFirst(event.target.value)} /></label>
             <label>Second string<input value={second} onChange={event => setSecond(event.target.value)} /></label>
           </div>
-          <small>Use up to 7 characters each. Uppercase and lowercase letters differ.</small>
+          <small>Use 1–7 characters in each string without spaces or emoji. Letter case matters.</small>
         </div>
       )}
       {kind === 'expression' && (
         <label>
           {id === 'postfix-eval' ? 'Postfix' : 'Prefix'} expression
-          <input value={first} maxLength={64} onChange={event => setFirst(event.target.value)} spellCheck={false} />
+          <input data-initial-focus value={first} maxLength={64} onChange={event => setFirst(event.target.value)} spellCheck={false} />
           <small>Separate numbers and operators (+, -, *, /) with spaces. Division rounds down.</small>
         </label>
       )}

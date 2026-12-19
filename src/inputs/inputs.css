@@ -33,7 +33,7 @@
 }
 
 .input-editor :is(input, select):focus {
-  outline: 2px solid var(--coral);
+  outline: 2px solid var(--indigo);
   outline-offset: 1px;
 }
 
@@ -45,8 +45,8 @@
 }
 
 .input-editor [role=alert] {
-  color: var(--coral-ink);
-  background: var(--coral-50);
+  color: var(--indigo-ink);
+  background: var(--indigo-50);
   padding: 10px;
   border-radius: var(--r-chip);
 }
@@ -76,6 +76,7 @@
 
 .input-editor__options {
   gap: 4px;
+  flex-wrap: wrap;
   margin-top: 7px;
   padding: 4px;
   background: var(--paper-sunk);
@@ -93,14 +94,14 @@
 
 .input-editor button[type=submit] {
   padding: 11px 14px;
-  color: var(--on-coral);
-  background: var(--coral);
+  color: var(--on-indigo);
+  background: var(--indigo);
   font-size: 14px;
-  box-shadow: var(--shadow-coral);
+  box-shadow: var(--shadow-indigo);
 }
 
 .input-editor button[type=submit]:hover {
-  background: var(--coral-deep);
+  background: var(--indigo-deep);
 }
 
 @media (max-width: 640px) {

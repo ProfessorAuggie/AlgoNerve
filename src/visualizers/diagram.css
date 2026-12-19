@@ -3,7 +3,7 @@
   --lid: var(--paper-raised);
   --shade: var(--paper-sunk-strong);
   --letter: var(--ink);
-  --accent: #ef846b;
+  --accent: #554cde;
   display: block;
   width: 100%;
   height: 100%;
@@ -22,20 +22,20 @@
 }
 .trace-art .hot {
   --face: var(--accent);
-  --lid: #ffb39a;
-  --shade: #db654b;
-  --letter: #271c1a;
+  --lid: #b6b4ff;
+  --shade: #8179ef;
+  --letter: #fff;
 }
 .trace-art .filled {
-  --face: var(--ink);
-  --lid: var(--ink-2);
-  --shade: var(--ink-3);
-  --letter: var(--paper);
+  --face: #9befdb;
+  --lid: #e4fff6;
+  --shade: #47bfae;
+  --letter: #064a4c;
 }
 .trace-art .tinted {
-  --face: var(--coral-200);
-  --lid: var(--coral-100);
-  --shade: var(--coral-300);
+  --face: var(--indigo-200);
+  --lid: var(--indigo-100);
+  --shade: var(--indigo-300);
 }
 .trace-art .dim {
   --face: var(--paper-sunk);

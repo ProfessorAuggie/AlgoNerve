@@ -30,30 +30,50 @@ function arrange(root: TreeNode | null, height: number) {
   return { nodes, edges, radius }
 }
 
+// Show the same pre-order encoding the accompanying pseudocode produces.
+// Missing children must be included to make the shape reconstructible.
+function encode(node?: TreeNode | null): string {
+  return node ? [node.value, encode(node.left), encode(node.right)].join(',') : '#'
+}
+
 export function TreeView({ step, id }: { step: Step, id: string }) {
   const { root, current, visited, result, callStack, comparing } = step.payload as TreePayload
   const { nodes, edges, radius } = arrange(root, callStack ? 298 : 348)
-  return (
-    <Canvas title={step.description}>
-      {!root && <LabelBox x={310} y={200} text="Empty tree" />}
+  const pair = id === 'tree-isomorphism'
+  const serialized = id === 'tree-serialize' && step.action === 'done'
+  const output = pair && result ? [result[0] ? 'Matching trees' : 'Different trees'] :
+    serialized ? [encode(root)] : result
+  // Show both sides of the isomorphism check and highlight the corresponding
+  // keys together. Reflect coordinates only, leaving the labels readable.
+  const drawTree = (mirror: boolean) => {
+    const project = (x: number) => pair ? mirror ? 465 - (x - 310) * .87 : 155 + (x - 310) * .87 : x
+    return <>
+      {pair && <text x={mirror ? 465 : 155} y={45} className="caption">{mirror ? 'Tree B' : 'Tree A'}</text>}
       {edges.map(([parent, child]) => (
-        <line key={child.node.id} x1={parent.x} y1={parent.y} x2={child.x} y2={child.y}
-          stroke={child.node.id === current ? 'var(--coral-deep)' : 'currentColor'} strokeWidth={3} />
+        <line key={child.node.id} x1={project(parent.x)} y1={parent.y} x2={project(child.x)} y2={child.y}
+          stroke={child.node.id === current ? 'var(--indigo-deep)' : 'currentColor'} strokeWidth={3} />
       ))}
       {nodes.map(({ node, x, y }) => {
         const active = node.id === current
-        const tone: Tone = node.color === 'RED' ? 'hot' : node.color === 'BLACK' ? 'filled' :
-          active ? 'hot' : node.id === comparing ? 'tinted' : visited?.includes(node.id) ? 'filled' : ''
+        const tone: Tone = active ? 'hot' : node.id === comparing ? 'tinted' : visited?.includes(node.id) ? 'filled' : ''
         const keys = id === 'b-tree' && node.balance !== undefined && node.balance !== node.value
         return (
-          <Move key={node.id} x={x} y={y} tone={tone}>
+          <Move key={node.id} x={project(x)} y={y} tone={tone}>
             {keys ? <LabelBox x={0} y={0} text={`${node.value} | ${node.balance}`} tone={tone} /> :
-              <Vertex text={node.operator ?? String(node.value)} radius={radius} active={active} />}
+              <Vertex text={node.operator ?? String(node.value)} radius={radius} active={active} color={node.color} />}
+            {node.color && <text y={radius + 30} className="caption">{node.color === 'RED' ? 'Red' : 'Black'}</text>}
           </Move>
         )
       })}
+    </>
+  }
+  return (
+    <Canvas title={step.description}>
+      {!root && <LabelBox x={310} y={200} text="Empty tree" />}
+      {drawTree(false)}
+      {pair && drawTree(true)}
       {callStack && <Row name="Call stack" values={callStack.map(call => call.replace(/^traverse\((\d+)\)$/, '$1'))} y={318} />}
-      {result && <Row name="Output" values={result} y={368} />}
+      {output && <Row name={serialized ? 'Encoded' : 'Output'} values={output} y={368} />}
     </Canvas>
   )
 }

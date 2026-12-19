@@ -1,17 +1,10 @@
-.sidebar__nav,
-.study[hidden],
-.is-studying .lesson,
-.is-studying .rail {
-  display: none;
-}
 .progress-pill:hover {
-  border-color: var(--coral);
+  border-color: var(--indigo);
 }
 .is-studying {
   min-height: 0;
 }
 .study {
-  grid-column: 2 / -1;
   overflow-y: auto;
   scrollbar-color: var(--line-strong) transparent;
   scrollbar-width: thin;
@@ -49,7 +42,7 @@
   line-height: 1.2;
 }
 .study__head h1 .icon {
-  color: var(--coral-deep);
+  color: var(--indigo-deep);
   font-size: 0.83em;
 }
 .study__resume {
@@ -103,7 +96,7 @@
 .study__stat .icon,
 .study__actions .icon,
 .study__row.is-done .icon {
-  color: var(--coral-deep);
+  color: var(--indigo-deep);
 }
 .study__stat b {
   font-size: 26px;
@@ -133,8 +126,8 @@
 }
 .study__title .eyebrow {
   font-family: var(--font-mono);
-  color: var(--coral-ink);
-  background: var(--coral-100);
+  color: var(--indigo-ink);
+  background: var(--indigo-100);
   padding: 4px 6px;
   border-radius: 5px;
 }
@@ -214,51 +207,8 @@ a.study__stat:hover {
 [dir="rtl"] .study__actions .icon {
   transform: scaleX(-1);
 }
-@media (max-width: 1259.98px) {
-  .study {
-    grid-column: 1 / -1;
-  }
-}
 @media (max-width: 899.98px) {
-  .sidebar__nav {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 4px;
-    padding-block-end: 10px;
-    border-bottom: 1px solid var(--line);
-    margin-bottom: 8px;
-    max-height: 40dvh;
-    overflow: auto;
-    flex: none;
-  }
-  .sidebar__nav .nav__item,
-  .sidebar__nav .nav__item.is-active {
-    justify-content: flex-start;
-    white-space: normal;
-    line-height: 1.2;
-    overflow-wrap: anywhere;
-    font-size: 13px;
-    padding: 7px 8px;
-    width: auto;
-    min-height: 40px;
-    height: auto;
-    margin: 0;
-    gap: 7px;
-  }
-  .sidebar__nav .nav__item span {
-    position: static;
-    clip-path: none;
-    overflow: visible;
-    width: auto;
-    height: auto;
-    white-space: normal;
-  }
-  .study {
-    overflow: visible;
-  }
-  .study__inner {
-    padding: 12px 3px 18px;
-  }
+  .study__inner {padding:16px 14px 22px}
 }
 @media (max-width: 620px) {
   .study__head {
@@ -363,7 +313,7 @@ a.study__stat:hover {
   padding: 24px 0;
 }
 .study__empty button {
-  color: var(--coral-ink);
+  color: var(--indigo-ink);
   text-decoration: underline;
 }
 @media print {

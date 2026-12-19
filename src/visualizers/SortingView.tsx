@@ -29,7 +29,7 @@ export function SortingView({ step, searching, fenwick }: {
     const x = start + gap * (i + .5) - (width - depth) / 2
     const y = base(x)
     const height = 34 + Math.max(0, value) * 95 / max
-    const offRange = i < (left ?? 0) || i > (right ?? count - 1)
+    const offRange = (fenwick && i === 0) || i < (left ?? 0) || i > (right ?? count - 1)
     const match = searching && sorted.includes(i)
     const isActive = working.includes(i) || i === pivotIndex || match || (i === mid && !working.length)
     const tone: Tone = isActive ? 'hot' : sorted.includes(i) ? 'filled' : offRange ? 'dim' : ''
@@ -60,9 +60,9 @@ export function SortingView({ step, searching, fenwick }: {
         </Move>
       ))}
       {bars.map(({ x, y, role, i, tone }) => (
-        <g key={i} transform={`translate(${x + width / 2},${y + 43 - width * slope / 2})`}>
-          <text fontSize="17" fill={tone === 'hot' ? 'var(--coral-deep)' : 'var(--ink-2)'}>{i}</text>
-          {role && <text className="caption" y={19} fill="var(--ink)">{role}</text>}
+        <g key={i} transform={`translate(${x + width / 2},${y + 40 - width * slope / 2})`}>
+          <text fontSize="17" fill={tone === 'hot' ? 'var(--indigo-deep)' : 'var(--ink-2)'}>{i}</text>
+          {role && <text className="caption" y={24} fill="var(--ink)">{role}</text>}
         </g>
       ))}
       {pair && (

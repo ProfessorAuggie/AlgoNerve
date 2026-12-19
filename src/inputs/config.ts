@@ -150,7 +150,10 @@ export function inputError(id: string, values: Inputs): string {
   if (kind === 'strings' && ![values.dpString1, values.dpString2].every(
     s => typeof s === 'string' && /^[^\s\uD800-\uDFFF]{1,7}$/.test(s),
   )) return 'Enter 1 to 7 characters for each string without spaces or emoji.'
-  if (kind === 'expression') return expressionError(values.dpString1, id === 'prefix-eval')
+  if (kind === 'expression') {
+    if (typeof values.dpString1 !== 'string' || values.dpString1.length > 64) return 'Use an expression of up to 64 characters.'
+    return expressionError(values.dpString1, id === 'prefix-eval')
+  }
   if (kind === 'graph') {
     const graph = values.graphData
     if (!Object.values(graphPresets).includes(graph)) return 'Choose a graph preset.'

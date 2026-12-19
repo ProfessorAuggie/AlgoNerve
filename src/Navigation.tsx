@@ -41,7 +41,7 @@ export function Header({menu, open, search, openConsole}: {menu:boolean, open:()
     <button className="tool-btn tool-btn--icon topbar__menu" onClick={open}
       aria-expanded={menu} aria-label="Course contents"><Menu className="icon"/></button>
     <Link to="/" className="brand" aria-label="AlgoNerve home" aria-describedby="byline">
-      <img className="brand__mark" src="/favicon.svg" alt="" width="32" height="32"/>
+      <img className="brand__mark" src="/favicon.svg?v=3" alt="" width="32" height="32"/>
       <span className="brand__name">Algo<mark>Nerve</mark></span>
       <span className="brand__byline" id="byline">By Vaibhav Kushwaha</span>
     </Link>
@@ -75,10 +75,16 @@ export function Sidebar({id,menu,close}: {id?:string, menu:boolean, close:()=>vo
     if (menu) closer.current?.focus({preventScroll:true})
     const view = tree.current!
     const row = view.querySelector<HTMLElement>('[aria-current=page]')
-    if (row) {
+    if (!row) return
+    const reveal = () => {
+      if (!view.clientHeight || !row.offsetHeight) return
       const top = row.getBoundingClientRect().top - view.getBoundingClientRect().top
-      if (top < 0 || top > view.clientHeight - row.offsetHeight) view.scrollTop += top - view.clientHeight / 2
+      if (top < 0 || top + row.offsetHeight > view.clientHeight) view.scrollTop += top - view.clientHeight / 2
     }
+    reveal()
+    const observer = new ResizeObserver(reveal)
+    observer.observe(view)
+    return () => observer.disconnect()
   }, [menu, id])
   return <>
     {menu && <button className="scrim" aria-label="Dismiss menu" tabIndex={-1} onClick={close}/>}
@@ -154,7 +160,13 @@ export function Finder({close}: {close:()=>void}) {
         <button aria-label="Close search" onClick={close}><X className="icon"/></button>
       </div>
       <div className="finder__list" ref={list}>
-        <div className="finder__section"><span>{q ? 'Results' : 'All lessons'}</span><span role="status">{results.length} lessons</span></div>
+        <div className="finder__section">
+          <span>{q ? 'Results' : 'All lessons'}</span>
+          <span role="status" aria-atomic="true">
+            {results.length} {results.length === 1 ? 'lesson' : 'lessons'}
+            {results[selected] && <span className="sr-only">. {results[selected].name}, result {selected + 1} of {results.length}</span>}
+          </span>
+        </div>
         {results.length === 0 && <p className="finder__empty">No matching lessons. Try a topic such as “tree” or “sorting”.</p>}
         {results.map((l,i) => <Link to={lessonPath(l.id)} key={l.id} onClick={close}
           className={'finder__row' + (selected === i ? ' is-selected' : '')}>

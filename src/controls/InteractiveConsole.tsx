@@ -124,7 +124,7 @@ export function InteractiveConsole({ close }: { close: () => void }) {
           addConsoleLog('error', 'Usage: visualize <algo-id> (e.g. visualize binary-search)');
           break;
         }
-        const id = args[0];
+        const id = args[0].toLowerCase();
         const algo = ALGORITHM_REGISTRY.find(a => a.id === id);
 
         if (!algo) {
@@ -189,9 +189,9 @@ export function InteractiveConsole({ close }: { close: () => void }) {
           addConsoleLog('error', 'Usage: speed <ms_delay> (e.g. speed 500)');
           break;
         }
-        const ms = parseInt(args[0], 10);
-        if (isNaN(ms) || ms <= 0) {
-          addConsoleLog('error', 'Speed delay must be a positive integer.');
+        const ms = Number(args[0]);
+        if (args.length !== 1 || !Number.isSafeInteger(ms) || ms < 1 || ms > 2147483647) {
+          addConsoleLog('error', 'Enter a delay between 1 and 2147483647 milliseconds, using whole numbers.');
         } else {
           setSpeed(ms);
           addConsoleLog('system', `Playback speed set to ${ms}ms delay.`);
@@ -243,6 +243,7 @@ export function InteractiveConsole({ close }: { close: () => void }) {
       }
 
       case 'clear':
+        setHistory([]);
         clearConsoleLogs();
         break;
 
@@ -290,7 +291,7 @@ export function InteractiveConsole({ close }: { close: () => void }) {
       <section className="terminal">
         <header>
           <Terminal size={20}/><h2 className="card__title">Interactive console</h2>
-          <button onClick={clearConsoleLogs} aria-label="Clear logs" title="Clear logs"><Trash2 size={17}/></button>
+          <button onClick={() => {clearConsoleLogs(); setHistory([]); setHistoryIdx(-1)}} aria-label="Clear logs" title="Clear logs"><Trash2 size={17}/></button>
           <button onClick={close} aria-label="Close console"><X size={19}/></button>
         </header>
         <div className="terminal-log" role="log">
