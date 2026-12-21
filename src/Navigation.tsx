@@ -56,6 +56,17 @@ export function Header({menu, open, search, openConsole}: {menu:boolean, open:()
       <button className="tool-btn tool-btn--icon" onClick={openConsole} title="Interactive console" aria-label="Interactive console">
         <Terminal className="icon"/>
       </button>
+      <button type="button" className="tool-btn tool-btn--icon projects-trigger" popoverTarget="projects-list" title="Projects" aria-label="Projects">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="currentColor" aria-hidden="true"><path d="M1 1h7v7H1zM10 1h7v7h-7zM1 10h7v7H1zM10 10h7v7h-7z"/></svg>
+        <span>Projects</span>
+      </button>
+      <div id="projects-list" popover="auto" role="navigation" aria-label="All projects" lang="en" dir="ltr">
+        <strong>Projects</strong>
+        <a href="https://algohub-auggie.vercel.app/"><span>AlgoHub<small>Explore the collection</small></span><b aria-hidden="true">→</b></a>
+        <a href="https://dsalgolab.vercel.app/"><span>DSAlgo Lab<small>Learn data structures</small></span><b aria-hidden="true">→</b></a>
+        <a href="https://codenerve.vercel.app/"><span>CodeNerve<small>Practice coding problems</small></span><b aria-hidden="true">→</b></a>
+        <div aria-current="true"><span>AlgoNerve<small>Visualize algorithms</small></span><b>Current</b></div>
+      </div>
       <button className="tool-btn tool-btn--icon" aria-label={themeLabel} title={themeLabel}
         onClick={() => setTheme(dark ? 'light' : 'dark')}>
         {dark ? <Sun className="icon"/> : <Moon className="icon"/>}
