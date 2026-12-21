@@ -180,3 +180,15 @@ html:has(dialog[open],.app.is-menu-open) {overflow:hidden}
   .topbar__tools {gap:4px}
   .tool-btn--icon,.search {width:35px}
 }
+
+.project-footer {
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px 24px;
+  width:min(var(--home-width),100% - 2 * var(--home-gutter));margin:24px auto 0;
+  border-top:1px solid var(--line);padding:18px 0 24px;color:var(--ink-3);font-size:13px;
+}
+.project-footer nav {display:flex;flex-wrap:wrap;gap:0 18px}
+.project-footer a {padding-block:10px;font-weight:630;color:var(--accent)}
+.project-footer a:hover {text-decoration:underline}
+@media(max-width:480px) {
+  .project-footer {font-size:12px}
+}

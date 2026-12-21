@@ -94,6 +94,14 @@ function Course() {
         </Suspense>
       </div>
     </div>
+    <footer className="project-footer" inert={menu}>
+      <span>AlgoNerve · A project by <strong>Vaibhav Kushwaha</strong></span>
+      <nav aria-label="Other projects">
+        <a href="https://algohub-auggie.vercel.app/">AlgoHub</a>
+        <a href="https://dsalgolab.vercel.app/">DSAlgo Lab</a>
+        <a href="https://codenerve.vercel.app/">CodeNerve</a>
+      </nav>
+    </footer>
     {finder && <Finder close={() => showFinder(false)}/>}
     {consoleOpen && <Suspense fallback={null}><InteractiveConsole close={() => showConsole(false)}/></Suspense>}
   </div>
