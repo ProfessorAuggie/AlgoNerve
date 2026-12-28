@@ -16,13 +16,13 @@ html:has(dialog[open],.app.is-menu-open) {overflow:hidden}
 .brand {display:grid;align-items:center;grid-template-columns:auto auto;column-gap:9px;row-gap:4px;white-space:nowrap;color:var(--ink)}
 .brand__mark {grid-row:span 2;border-radius:10px;width:34px;height:34px;box-shadow:0 2px 3px #111e4926}
 .brand__name {letter-spacing:-.055em;font-size:20px;font-weight:795;line-height:1.06}
-.brand__name mark {color:inherit;background:#cfd4fd;border-radius:6px;padding:0 5px 2px;margin-inline-start:3px}
-[data-theme=dark] .brand__name mark {background:#dddeff;color:#161e43}
+.brand__name mark {color:inherit;background:#bce3ff;border-radius:6px;padding:0 5px 2px;margin-inline-start:3px}
+[data-theme=dark] .brand__name mark {background:#bce3ff;color:#161e43}
 .brand__byline {font-size:11px;line-height:1.1;font-weight:560;letter-spacing:-.025em}
 .nav,.nav__item,.topbar__tools {display:flex;align-items:center}
 .nav {gap:4px}
 .nav__item {gap:8px;font-size:14px;font-weight:640;letter-spacing:-.015em;padding:10px clamp(7px,.85vw,18px);border-radius:8px}
-.nav__item.is-active {color:var(--on-indigo);background:var(--accent);box-shadow:var(--shadow-indigo)}
+.nav__item.is-active {color:var(--on-ice);background:var(--ice);box-shadow:var(--shadow-indigo)}
 .nav__item:not(.is-active):hover,.tree__row:hover,.tree__lesson:hover,.finder__row:hover {color:var(--indigo-deep);background:var(--hover)}
 .topbar__tools {gap:8px}
 .search {color:var(--ink-2);width:clamp(190px,16vw,306px);height:39px;padding-inline:12px;justify-content:start;font-size:13px;font-weight:470}
@@ -68,7 +68,7 @@ html:has(dialog[open],.app.is-menu-open) {overflow:hidden}
 .finder__empty {padding:18px 11px;color:var(--ink-2)}
 .finder__row {padding:12px;border-radius:10px}
 .finder__row.is-selected {background:var(--indigo-100)}
-.finder__row.is-selected .finder__tile {background:var(--accent);color:var(--on-indigo)}
+.finder__row.is-selected .finder__tile {background:var(--ice);color:var(--on-ice)}
 .finder__text {min-width:0;flex:1}
 .finder__title {flex-wrap:wrap;gap:4px 12px}
 .finder__title small,.finder__sub {color:var(--ink-3);font-size:12px}

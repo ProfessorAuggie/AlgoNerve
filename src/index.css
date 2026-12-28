@@ -1,6 +1,8 @@
-/* AlgoNerve uses the DSAlgo Lab indigo palette. Keep illustration colors
+/* AlgoNerve uses the DSAlgo Lab ice blue palette. Keep illustration colors
    separate from foregrounds so models stay readable in either theme. */
 :root {
+  --ice:#61AFEF;
+  --on-ice:#071f34;
   color-scheme: light;
   --font-sans:system-ui,-apple-system,"Segoe UI",sans-serif;
   --font-mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",monospace;
@@ -8,15 +10,15 @@
   --stage:#fff; --grid-line:#dce5fe;
   --ink:#172044; --ink-2:#435075; --ink-3:#586688; --ink-4:#626e8c;
   --line:#dce2f3; --line-strong:#cbd3e9; --line-soft:#e5e9f6;
-  --accent:#5046df; --on-indigo:white; --indigo:var(--accent);
-  --indigo-ink:#29226e; --indigo-deep:#4339c8; --indigo-50:#f2f3ff;
-  --indigo-100:#e8e9ff; --indigo-200:#d5d7ff; --indigo-300:#abaaff;
+  --accent:#09649e; --on-indigo:white; --indigo:var(--accent);
+  --indigo-ink:#123b57; --indigo-deep:#07517e; --indigo-50:#eff8ff;
+  --indigo-100:#dcefff; --indigo-200:#b6dfff; --indigo-300:#abaaff;
   --done:#007b70; --visited:#5149d5; --tip:#05bca7;
   --hover:#e9edff; --veil:#10193f75;
   --danger:#a6284b; --danger-soft:#ffedf2;
   --shadow-card:0 4px 14px -8px #20296125,0 1px 2px #20296105;
   --shadow-ctl:0 2px 3px #263f9008;
-  --shadow-indigo:0 4px 10px -3px #4233cb60,inset 0 1px 2px #ffffff38;
+  --shadow-indigo:0 4px 10px -3px #3282b960,inset 0 1px 2px #ffffff38;
   --shadow-pop:0 25px 80px #10183942;
   --r-card:15px; --r-ctl:9px; --r-chip:6px;
   --code-bg:#111934; --code-fg:#edf0ff; --code-dim:#a4b3db;
@@ -31,9 +33,9 @@
   --stage:#0f172e; --grid-line:#27355c;
   --ink:#f1f5ff; --ink-2:#cad4f2; --ink-3:#a8b6de; --ink-4:#9fafd4;
   --line:#2e3b5d; --line-strong:#435077; --line-soft:#283553;
-  --accent:#aaa6ff; --on-indigo:#15153a; --indigo-deep:#bdbaff; --indigo-ink:#eeecff;
-  --indigo-50:#232447; --indigo-100:#302f68; --indigo-200:#454387; --indigo-300:#7770d1;
-  --done:#64e4ce; --visited:#b2abff; --tip:#64e4ce;
+  --accent:#61AFEF; --on-indigo:#15153a; --indigo-deep:#9bd6ff; --indigo-ink:#e4f5ff;
+  --indigo-50:#132e45; --indigo-100:#173e5c; --indigo-200:#245277; --indigo-300:#3885b8;
+  --done:#64e4ce; --visited:#93d4ff; --tip:#64e4ce;
   --danger:#ff96b6; --danger-soft:#50243d;
   --hover:#202c4d; --veil:#02051b98;
   --shadow-card:0 4px 18px -10px #0006; --shadow-ctl:0 2px 3px #02082022;
@@ -67,8 +69,8 @@ svg,img {display:block}
 }
 .tool-btn--icon {width:39px;height:39px;padding:0}
 :is(.btn,.tool-btn,.search):not(:disabled):hover {background:var(--hover);color:var(--indigo-deep);border-color:var(--accent)}
-.btn--primary {color:var(--on-indigo);background:var(--accent);border-color:var(--accent);box-shadow:var(--shadow-indigo)}
-.btn.btn--primary:not(:disabled):hover {background:var(--indigo-deep);color:var(--on-indigo)}
+.btn--primary {color:var(--on-ice);background:var(--ice);border-color:var(--ice);box-shadow:var(--shadow-indigo)}
+.btn.btn--primary:not(:disabled):hover {background:#8ecbfa;color:var(--on-ice)}
 .chip,.eyebrow {font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:720}
 .chip {display:inline-flex;align-items:center;gap:6px;background:var(--indigo-100);color:var(--indigo-deep);padding:3px 7px;border-radius:var(--r-chip)}
 .meter {height:6px;border-radius:5px;overflow:hidden;background:var(--paper-sunk)}

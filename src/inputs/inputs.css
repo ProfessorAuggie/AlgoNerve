@@ -94,14 +94,14 @@
 
 .input-editor button[type=submit] {
   padding: 11px 14px;
-  color: var(--on-indigo);
-  background: var(--indigo);
+  color: var(--on-ice);
+  background: var(--ice);
   font-size: 14px;
   box-shadow: var(--shadow-indigo);
 }
 
 .input-editor button[type=submit]:hover {
-  background: var(--indigo-deep);
+  background: #8ecbfa;
 }
 
 @media (max-width: 640px) {
